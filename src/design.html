@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crotchcrickets Gets Revenge · Game design and level plan</title>
+<style>
+/*fonts*/
+*{box-sizing:border-box}body{margin:0;background:#0b1115;color:#f3e7d2;font:20px/1.46 Body,Arial,sans-serif}
+header{background:linear-gradient(90deg,#040a0ee6,transparent 75%),linear-gradient(0deg,#0b1115,transparent 38%),url(__COVER__) center 35%/cover}
+.wrap{margin:auto;width:min(88vw,1180px)}header .wrap{padding:6vh 0}
+header img{width:min(53%,565px);margin-left:-1%;display:block}header p{max-width:51%;font-size:clamp(20px,2.3vw,34px);line-height:1.22;margin:23px 0}
+a,button{color:inherit;text-decoration:none;cursor:pointer;text-transform:uppercase;font:18px Strong;letter-spacing:.06em;padding:.73em 1.22em;display:inline-block;border:1px solid #49616a;background:#142127}
+a,button[aria-pressed=true],button:hover,a:hover{background:#f34818;color:#fff8e6;border-color:#f34818}
+h1,h2,h3{font-weight:400;margin:0}h2{font:clamp(34px,4vw,64px)/1.08 Display;letter-spacing:.014em;text-transform:uppercase;margin-bottom:18px}h3{font:26px Strong;text-transform:uppercase;margin:.4em 0}
+.kicker,small,figcaption{display:block;color:#ff6a41;text-transform:uppercase;font:13px/1.6 Mono;letter-spacing:.1em;margin-bottom:14px}
+p{color:#d5d6cc;margin:0 0 18px}b,strong{color:#ffdfae;font-weight:400}
+section{border-top:1px solid #42525a;padding:38px 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:5vw}.wide{display:grid;grid-template-columns:1.42fr 1fr;gap:4vw;align-items:center}
+aside{background:#e7d9bf;color:#2b2521;font:15px Mono;padding:2em;line-height:1.8;transform:rotate(-1.5deg)}
+aside h3{text-align:center}aside div{display:flex;justify-content:space-between}aside div:last-child{margin-top:.6em;border-top:2px dashed #61523d;padding-top:.6em;font-size:1.4em;color:#8c2814}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 20px}nav button{font-size:16px}
+figure{margin:0;min-width:0}svg{display:block;width:100%;background:#121f25;border:1px solid #354852}
+svg text{font:21px Strong;letter-spacing:.04em;fill:#f7e5bc;text-anchor:middle}svg text.small{font:16px Mono;fill:#c3cdce}
+figcaption{font-size:11px;margin-top:10px;color:#aebfc5}
+#path{fill:none;stroke:#ff5528;stroke-width:6;stroke-linejoin:round;stroke-dasharray:12 6;animation:march 2s linear infinite}
+@keyframes march{to{stroke-dashoffset:-36}}
+@media(prefers-reduced-motion:reduce){#path{animation:none}}
+.screen{position:relative;margin:22px 0 30px}.screen img{display:block;max-width:100%;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}.screen figcaption{background:#101820;padding:12px 17px;margin:0;color:#ebdbc4}.screen button{margin:0 0 5px}.screen nav{gap:5px;margin:0}table{border-collapse:collapse;width:100%;text-align:left;margin-bottom:24px}td,th{padding:13px;border-bottom:1px solid #324148;vertical-align:top}
+th{font:13px Mono;text-transform:uppercase;color:#edbd9e;letter-spacing:.06em;text-align:left}td:nth-child(2){color:#ff7443;white-space:nowrap}td:first-child{color:#f7e5bc}
+#hits+p+table td:nth-child(2){white-space:normal;color:#e2d4bb;width:36%}#hits+p+table td:first-child{color:#ff7644}
+dt{color:#ffaf7c;margin-top:10px}dd{margin:0;color:#ced5cc}footer{padding:24px 0 40px}
+@media(max-width:830px){.cols,.wide{grid-template-columns:1fr}.wrap{width:90vw}body{font-size:18px}aside{transform:none}td,th{padding:8px 5px}header p{max-width:85%;text-shadow:1px 1px 4px black}header img{width:72%}header{background-position:64% center}nav button{font-size:15px;padding:.6em .85em}}
+#compare{position:relative}#old{position:absolute;inset:0;clip-path:inset(0 100% 0 0)}
+#versus:not([hidden]){display:flex;align-items:center;gap:.85em;margin:.35em 0 1em;flex-wrap:wrap}
+#versus input{accent-color:#ff5528;flex:1;min-width:72px;cursor:ew-resize}
+#versus button{margin:0;min-width:5em}
+#bar{position:absolute;top:0;bottom:0;width:2px;background:#fff4df;box-shadow:1px 0 8px #0019}
+@media print{body{print-color-adjust:exact}nav,header a{display:none}section,figure{break-inside:avoid}header .wrap{padding:20px 0}}
+:is(#takes,#heroTakes){display:flex;gap:7px;flex-wrap:wrap}:is(#takes,#heroTakes) button{font-size:17px;margin:0}:is(#takes,#heroTakes) button::before{content:'▶';font-size:11px;margin-right:9px}:is(#takes,#heroTakes) button[aria-pressed=true]{background:#ff5d24;color:#100c0c}:is(#takes,#heroTakes) button[aria-pressed=true]::before{content:'■'}
+:is(#quote,#heroQuote){line-height:1.25;min-height:2.9em;padding:.75em 1em;border-left:3px solid #fc622c;background:#100f0f;font-size:1.12em;color:#fff1de}
+</style></head>
+<body>
+<header><div class="wrap">
+<span class="kicker">Game design &nbsp; / &nbsp; Chapter 01</span>
+<h1><img alt="Crotchcrickets Gets Revenge" src="__LOGO__"></h1>
+<p>A $10,000 wiper blade, a short temper and one very long night outside Nashville.</p>
+<a href="Play.html">▶ &nbsp; Play the chapter</a> <a href="Play.html#nightmare">Nightmare mode</a> <a href="Play.html#character">Inspect Crotchcrickets</a> <a href="#shots">Compare graphics</a> <a href="#earl">Sound booth</a> <a href="Play.html#vhs">Watch the VHS</a>
+</div></header>
+<main class="wrap">
+<section class="wide"><div>
+<span class="kicker">01 &nbsp; / &nbsp; The $10,000 Fix</span>
+<h2>Everybody gets a receipt</h2>
+<p>Crotchcrickets came to Deadcreek Plaza for a new wiper blade. Earl “Easy Money” Dobbs charged him ten grand, then turned the card reader around for a tip.</p>
+<p>The joke is how seriously Crotchcrickets takes the grievance. His eye-catching orange jacket and deadpan lines carry the comedy. The camera stays close behind him, the rain keeps falling and the shop looks open for business.</p>
+<p><b>Win the chapter</b> by taking Earl out and getting back to the red sedan. Recovering the original invoice is optional. If Earl spots you, he pursues you and shoots back. At zero health, the camera drops to the ground. Earl gets the last word before the restart menu appears. Press Space to skip.</p>
+</div><aside><h3>Earl’s Motor Co.</h3><div><span>WORK ORDER</span><span>#0922</span></div><div><span>Wiper blade</span><span>$8.99</span></div><div><span>Labor</span><span>$9,991.01</span></div><div><span>TOTAL</span><span>$10,000.00</span></div></aside></section>
+<section>
+<span class="kicker">02 &nbsp; / &nbsp; Interactive site plan</span>
+<h2>Deadcreek Plaza</h2>
+<nav aria-label="Approach"><button>Front lot</button><button>Service lift</button><button>Office phone</button><button>Tax office</button><button>Alley</button><button>Lucky 7</button><button>Ticket 07</button></nav>
+<div class="wide">
+<figure>
+<svg viewBox="0 0 962 655" role="img" aria-label="Deadcreek Plaza floor plan with a highlighted approach from the parking lot">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#a1bbc7" opacity=".09" fill="none"/></pattern>
+<pattern id="spaces" width="53" height="96" patternUnits="userSpaceOnUse"><path d="M1 0V96" stroke="#7a8987" stroke-width="2"/></pattern></defs>
+<rect width="962" height="655" fill="url(#grid)"/>
+<path fill="#1d3941" d="M112 105h576v224H112z"/><path fill="#353c3b" d="M400 105h288v224H400z"/>
+<path stroke="#b1b9ae" fill="none" stroke-width="5" d="M167 329H112V105H592M624 105H688V329H623M530 329H503M411 329H344M312 329H199M256 105V144M256 180V329M400 105V144M400 180V329M112 201H165M203 201H309M347 201H400"/>
+<rect x="688" y="158" width="189" height="171" fill="#205048"/>
+<path fill="none" stroke="#a9c2b5" stroke-width="5" d="M688 158H706M735 158H877V329H802M766 329H688"/>
+<path fill="#83ae9c" d="M719 236h16v60h-16zM804 266h54v16h-54zM746 164h116v9H746zM864 177h8v75h-8z"/>
+<text x="783" y="218">LUCKY 7</text><text x="783" y="242" class="small">PAWN</text>
+<text x="840" y="363" class="small">GOLD</text>
+<path fill="#758482" d="M122 110h70v23h-70zM266 110h70v23h-70zM127 261h44v18h-44zM201 225h44v18h-44zM270 261h44v18h-44zM345 225h44v18h-44z"/>
+<path stroke="#828b83" fill="none" d="M434 190h52v77h-52zM432 230H488M578 220h32v2h-32"/>
+<rect x="57" y="381" width="679" height="84" fill="url(#spaces)"/><rect x="57" y="557" width="679" height="77" fill="url(#spaces)"/>
+<g fill="#384b50" stroke="#728589" stroke-width="1.5"><rect x="182" y="388" width="32" height="65" rx="5"/><rect x="235" y="388" width="32" height="65" rx="5"/><rect x="660" y="388" width="32" height="65" rx="5"/><rect x="129" y="563" width="32" height="62" rx="5"/><rect x="608" y="563" width="32" height="62" rx="5"/></g>
+<rect x="396" y="561" width="32" height="68" fill="#a63921" stroke="#ffe0b0" rx="6"/>
+<text x="395" y="55" class="small">REAR SERVICE ALLEY</text>
+<text x="183" y="363">TAX &amp; TITLE</text><text x="330" y="363">OFFICE</text><text x="458" y="363">BAY 01</text><text x="572" y="363">BAY 02</text><text x="672" y="363" class="small">CLOSED</text>
+<text x="264" y="170" class="small">RECORDS HALL</text>
+<text x="355" y="602">EXIT</text><text x="535" y="615">START</text>
+<text x="708" y="516" class="small">PARKING</text>
+<path id="path"/>
+<g stroke="#04151b" stroke-width="3" fill="#ffcb70">
+<circle cx="720" cy="267" r="8"/><circle cx="154" cy="273" r="10"/><circle cx="211" cy="232" r="10"/><circle cx="299" cy="273" r="10"/><circle cx="365" cy="233" r="10"/><circle cx="425" cy="270" r="10"/><circle cx="604" cy="222" r="10"/></g>
+<circle cx="554" cy="267" r="10" fill="#ff4426" stroke="#f5d4ab" stroke-width="2"/>
+<path fill="#eff6f3" d="m482 574 13 27-13-6-13 6Z"/><circle cx="434" cy="596" r="7" fill="#8ef7c8"/>
+</svg>
+<figcaption>Gold marks show items. Red marks Earl’s starting position. Green marks the exit. The plan omits minor obstacles.</figcaption>
+</figure>
+<div><div id="route" aria-live="polite"></div>
+<p><b>Return to the car.</b> Once the target marker turns green, head for the driver’s side of the red sedan. Press E to end the run. You can still collect the invoice before leaving.</p>
+<p><b>Reading Earl.</b> Watch which way he faces. Crouching slows suspicion. Once he’s fighting, he ignores calls and the service bell. Break his line of sight and move away from the amber ring on the radar. Earl searches the last place he saw or heard you. When he gives up, the phone and bell work again.</p>
+</div></div></section>
+<section>
+<span class="kicker">03 &nbsp; / &nbsp; Replay and scoring</span><h2>Ways to settle up</h2>
+<p>The Revenge-O-Meter runs from 0 to 100. Every hit moves the needle. The finishing move adds its own weight, with extra points for repeated wrench hits or a final head shot. Each 20-point band earns a star. The last band starts at 81.</p>
+<table>
+<thead><tr><th>Finish</th><th>Base rating</th><th>How it plays</th></tr></thead>
+<tbody>
+<tr><td>Final notice</td><td>2 / 5</td><td>The starting pistol holds 12 rounds. Manual aim works across the lot. Hold the right mouse button within 18 meters while facing Earl to track him.</td></tr>
+<tr><td>Percussive maintenance</td><td>4 / 5</td><td>Close the gap with the pipe wrench. A surprise blow to the chest ends the fight. If Earl’s already onto you, it takes two chest hits.</td></tr>
+<tr><td>Full spread</td><td>3 / 5</td><td>The four-round shotgun in the tax office is strongest inside nine meters. It loads one shell at a time. Once the first shell goes in, you can fire to interrupt the reload.</td></tr>
+<tr><td>Paper or plastic?</td><td>5 / 5</td><td>Complete ticket 07 at Lucky 7. Approach Earl from behind at work and press Space or FIRE. Hit the highlighted key when the white bar crosses gold. Ten consecutive beats score 100. One miss and Earl fights back.</td></tr>
+<tr><td>After hours / Overtime</td><td>5 / 5</td><td>Get behind an unaware Earl with the wrench. E ends it quickly. G starts a beatdown. Keep swinging for four hits, finish early with E or back away with S.</td></tr>
+<tr><td>Cut to the chase</td><td>5 / 5</td><td>Take the cleaver from the cutlery wall and choose E from behind. Follow the three lit cues. Earl escapes on a miss.</td></tr>
+<tr><td>Pawn shop gear</td><td>Varies</td><td>Press 5 for the suppressed pistol or 6 to cycle collected tools. Each has its own reach, force and recovery. A pistol miss at a distance can go unnoticed. Breaking glass makes noise.</td></tr>
+<tr><td>Going down</td><td>5 / 5</td><td>Ring the service bell. Wait for Earl to inspect the car, then use the switch again.</td></tr>
+<tr><td>Premium unleaded</td><td>5 / 5</td><td>Call Earl to the second bay and shoot the marked drum while he’s nearby. The blast can hurt you, too.</td></tr>
+</tbody></table>
+<p><b>Final score</b> starts at 400 points per brutality star. Add 500 for the original invoice, 500 if Earl never went on alert, and 250 if you took no damage. The time bonus starts at 600 and drops by four points per full second until it reaches zero. The browser stores your best score when local storage is available.</p>
+</section>
+<section>
+<span class="kicker">Nightmare &nbsp; / &nbsp; Deadcreek Plaza</span>
+<h2>The last bus out</h2>
+<p>Face Earl and hold AIM or right mouse with a katana, cleaver or chainsaw. He circles and looks for an opening. Turn away and he can pounce.</p>
+<p>Earl gets up again. You have 2.5 seconds to watch his face change, then he’s after you. The running breaths get louder as he closes in. Put enough distance between you and he stops to sniff the air.</p>
+<p><b>Buy time.</b> Face Earl and hold the right mouse button to aim at his head. A headshot gives you 15 seconds, including the last 2.5 seconds when he gets back on his feet.</p>
+<p><b>Make him miss.</b> Sprint to the west ramp. Follow the arrows up to the two red beacons. Stand near the stripes and turn back. As soon as Earl crouches and locks on, step to either side with A or D. On level ground he recovers. A leap over the edge finishes the job.</p>
+<p><a href="Play.html#nightmare">▶ &nbsp; Play Nightmare mode</a> &nbsp; <a href="Play.html#feeding">Watch the defeat scene</a></p>
+</section>
+<section>
+<span class="kicker">Deadcreek Plaza &nbsp; / &nbsp; Sound booth</span>
+<h2 id="earl">Shop talk</h2>
+<p>Press <b>T</b> to taunt Earl. Crotchcrickets opens with the ten-grand line, then cycles through four more. A solid wrench hit earns “Another Savvy Crotch move!” and a swing into empty air gets you nothing.</p>
+<h3>Crotchcrickets</h3>
+<div id="heroTakes">
+<button data-take="cuts">Papercuts</button><button data-take="savvy">Savvy Crotch</button><button data-take="clock">Clock</button><button data-take="blade">Blade</button><button data-take="warranty">Warranty</button><button data-take="cash">Cash</button><button data-take="receipt">Receipt</button>
+</div>
+<p id="heroQuote" role="status">Choose a take.</p>
+<h3>Earl’s greatest hits</h3>
+<p>Hear the shop talk before and after the fight turns against Earl. Choose Wrench several times to hear all six impacts. Select a playing line again to stop it.</p>
+<div id="takes">
+<button data-take="price">The estimate</button><button data-take="sales">Final sale</button><button data-take="broke">Second opinion</button><button data-take="shop">Get out</button><button data-take="hurt">First hit</button><button data-take="refund">Refund</button><button data-take="mercy">Mercy</button><button data-take="sorry">Apology</button><button data-take="cry">Crying</button><button data-take="panic">Panic</button><button data-take="crunch">Wrench</button><button data-take="bag">Bag</button>
+<button data-take="gurgle">Gurgling sob</button>
+<button data-take="banjo">Banjo</button><button data-take="canoe">Canoe</button><button data-take="valley">The valley</button><button data-take="delivery">Deliverance</button><button data-take="brakes">Brakes</button>
+<button data-take="moan">Undead moan</button><button data-take="pant">Runner’s breath</button><button data-take="shriek">Attack scream</button>
+</div>
+<p id="quote" role="status">Choose a take.</p>
+<p><a href="Play.html#feeding">▶ &nbsp; Watch Earl feed</a> &nbsp; His head turns from shoulder to shoulder. When he draws back, brace yourself.</p>
+<p><a href="Play.html#lastlaugh">▶ &nbsp; Watch Earl’s last laugh</a> &nbsp; See the end of a failed run through Crotch’s eyes. Choose Another take to hear a different line.</p>
+<a href="Play.html">▶ &nbsp; Play the chapter</a>
+</section>
+<section>
+<span class="kicker">Combat &nbsp; / &nbsp; The cost of labor</span>
+<h2 id="hits">Where it hurts</h2>
+<p>Hold the right mouse button to steady the camera. Move the mouse to pick a spot. The label beside the sight follows Earl’s body as he moves. Left-click or press Space to fire or swing. The wrench reaches just over two meters.</p>
+<table>
+<thead><tr><th>Hit zone</th><th>Earl’s reaction</th><th>What changes</th></tr></thead>
+<tbody>
+<tr><td>Leg</td><td>The struck knee buckles. He throws an arm out to balance.</td><td>He hobbles backward, then limps for the rest of the chase.</td></tr>
+<tr><td>Groin</td><td>He doubles over, grabs his jewels with both hands and rocks on bent knees.</td><td>He can’t move or return fire for about 2.7 seconds.</td></tr>
+<tr><td>Arm</td><td>The hit spins his shoulder and knocks his arm away.</td><td>He stops firing briefly. His aim and rate of fire suffer for the rest of the fight.</td></tr>
+<tr><td>Stomach</td><td>He folds around his gut.</td><td>He needs a moment to catch his breath.</td></tr>
+<tr><td>Chest</td><td>His shoulders jerk back and his arms fly apart.</td><td>He recovers quickly if he survives. The pistol takes three hits here.</td></tr>
+<tr><td>Head</td><td>His head snaps sideways as he falls.</td><td>A direct hit ends the fight. You still need to get back to your car.</td></tr>
+</tbody></table>
+</section>
+<section id="shots"><span class="kicker">Rendered in Chrome &nbsp; / &nbsp; Fidelity mode</span><h2>Inside the game</h2>
+<p>Choose Previous hero and drag the slider to compare both models in the same pose. Neon compares the current 3D character with the title art. Open the character viewer to rotate the camera, zoom in and switch weapons.</p>
+<p><a href="Play.html#motion">▶ &nbsp; Watch all eleven scenes</a> &nbsp; <a href="Play.html#neon">▶ &nbsp; Start under the neon</a> &nbsp; <a href="Play.html#handling">▶ &nbsp; Weapons and falls</a> &nbsp; <a href="Play.html#cover">▶ &nbsp; Watch cover</a> &nbsp; <a href="Play.html#vhs">▶ &nbsp; Watch the VHS</a></p>
+<figure class="screen"><nav id="gallery" aria-label="Gameplay screenshots"></nav><div id="compare"><img id="still" alt=""><img id="old" alt="Earlier build" hidden><span id="bar" hidden></span></div><div id="versus" hidden><button id="showOld">Before</button><input type="range" min="0" max="100" value="0" aria-label="Reveal earlier build"><button id="showNew">After</button></div><figcaption id="view"></figcaption></figure>
+</section>
+<section class="cols"><div>
+<span class="kicker">04 &nbsp; / &nbsp; Making it feel right</span>
+<h2>The player’s hands</h2>
+<dl><dt>WASD · Shift · C</dt><dd>Move, sprint and toggle crouch. The camera moves closer near walls and eases back out as you clear them.</dd>
+<dt>F · A / D · Right click</dt><dd>Face the side of Earl’s truck and tap F. Slide clear of the cab with A or D. Hold aim to rise over the bed and release it to duck. At a pillar, slide to an open edge to peek. F, W or S lets go.</dd>
+<dt>Mouse · Arrows · X · V</dt><dd>Press X to switch shoulders. Turn or look up and down. Hold V to see the jacket and face from another angle. Release to return to the shoulder camera.</dd>
+<dt>Right click · Left click · Space</dt><dd>Aim, shoot or swing. If the cursor stays visible, drag to look and attack with Space.</dd>
+<dt>Tab · SM</dt><dd>Scan a room for hidden items. When Earl commits to a visible route, a dotted line shows his predicted path. <a href="Play.html#pawn">Start at Lucky 7</a></dd>
+<dt>Q · 1–6 · R · E</dt><dd>Cycle gear, select a weapon, reload and interact. Shoot an office window or break it with the wrench. Walk up to the broken pane, face it and press E to vault through.</dd>
+<dt>T</dt><dd>Taunt Earl. The Taunt button does the same on touch screens.</dd>
+<dt>H · P · Esc</dt><dd>H hides or restores the HUD. Pause with P or Esc. Cycle Graphics in the pause menu. Auto adjusts resolution, Fidelity favors detail up to 4K and Performance skips the cinematic effects.</dd></dl>
+</div><div>
+<span class="kicker">05 &nbsp; / &nbsp; Art and sound</span>
+<h2>Rain and neon</h2>
+<p>The orange windbreaker is the visual anchor. Its stripes remain visible in a silhouette, so the player is easy to follow against the blue-gray lot. Crotchcrickets wears the orange jacket, jeans and white sneakers from the supplied Blender model. The game uses a 13-joint skeleton, separate finger motion and a layer of wet hair over the sculpted hairline.</p>
+<p>The garage uses a warm pool of light for each bay. The moving traffic, overhead lights and neon sign reflect in rippling puddles. The renderer adds contact shadows, highlight glow, depth of field and fine grain. A two-segment leg solver keeps the feet grounded through each step. Worn steel, brick, workshop clutter and the fake service ledger give the building its history. The skyline is fictional.</p>
+<p>Rain and low plucked notes open the menu. In the garage, follow the music to the red tool chest on the left of Bay 02. The VHS deck plays the supplied video on the CRT above the chest. A portable radio below plays its soundtrack. Its green bars respond to the music. The track dips when Earl speaks and gets muffled through the office wall.</p>
+</div></section>
+<section class="wide"><div>
+<span class="kicker">06 &nbsp; / &nbsp; Planned expansion</span>
+<h2>After Deadcreek</h2>
+<p><b>Next production pass.</b> Add a cashier who reacts to a drawn weapon and give the player a choice between two exits. Playtest how often players find the second route without opening the briefing.</p>
+<p><b>Chapter 02 concept &nbsp; / &nbsp; Tow and Behold.</b> A tow operator impounds the red sedan while Crotchcrickets is paying for parking. The player crosses a floodlit yard, recovers a time-stamped parking receipt and decides whether to pursue the operator or leave with the evidence.</p>
+</div><div>
+<h3>What ships here</h3>
+<p>One single-player chapter in a bounded plaza. The two offices, records hall, service bays, parking lot and alley connect on foot. The sedan is an exit point. Driving, crowds and later chapters are outside this build.</p>
+<p>Play.html contains the whole game, including local artwork, fonts and audio synthesis. Use a WebGL 2 browser with graphics acceleration. The primary controls are keyboard and mouse.</p>
+<a href="Play.html">▶ &nbsp; Open the game</a>
+</div></section>
+<footer><small>Crotchcrickets Gets Revenge &nbsp; / &nbsp; Deadcreek Plaza &nbsp; / &nbsp; Chapter 01</small></footer>
+</main>
+<script>
+const routes=[
+ ['M482 590 L498 494 555 429 555 308','Straight through the bays','Watch Earl patrol from the parking lot. Move between the painted lines until the second bay opens up. You start with a pistol and a pipe wrench. A direct attack risks a firefight and takes both distractions off the table.'],
+ ['M482 590 L462 502 451 372 452 312 431 287','The service bell','Enter bay 01 and approach the yellow stand to the left of the car. Press E once, then wait for the prompt to change. You have about six seconds to drop the lift before Earl walks off.'],
+ ['M482 590 L450 502 328 469 328 282 328 387 577 387 578 274','The office phone','The red handset sits on the left desk. Press E to send Earl to bay 02. Sprint outside and turn toward the second bay. Aim manually at the red drum. If you miss the six-second window, you can call again while Earl is calm.'],
+ ['M482 590 L450 502 156 502 156 371 184 370 184 216 184 155 417 155 493 175','The paper trail','Go around the west side of the parked cars. In the tax office, the left desk holds the invoice and the right holds the shotgun. The rear hallway connects both offices to the workshop. First aid is on the right desk in the service office.'],
+ ['M482 590 L500 506 910 506 910 80 608 80 608 154','The long way around','Follow the eastern boundary to the back of the shop. Turn in through the opening behind bay 02. This adds distance but puts the benches and lift between you and the front of the building.'],
+ ['M482 590 L500 506 783 506 783 209 705 209 705 266 705 209 723 199 723 128 685 128 673 80 608 80 608 154','Lucky 7 Pawn','Look behind the register with Tab or SM. The hidden pistol glows gold. Search the rear and east walls for tools. The green exit opens into the alley behind the bays.'],
+ ['M482 590 L500 506 838 506 838 346 783 346 783 304 818 292 783 292 747 249 783 300 783 368 459 368 459 303','Paper or plastic?','Press 4 to track the claim. Scan the GOLD window, match ticket 07 at the jewelry case, then open returns by the register. Use E or USE at each stop. Keep out of sight. Take the bag to Bay 01 and wait for Earl to start work.']
+]
+const buttons=[...document.querySelectorAll('nav[aria-label="Approach"] button')]
+function pick(i){
+ buttons.forEach((btn,n)=>btn.setAttribute('aria-pressed',String(i===n)))
+ const [d,title,desc]=routes[i]
+ document.getElementById('path').setAttribute('d',d)
+ document.getElementById('route').innerHTML='<h3>'+title+'</h3><p>'+desc+'</p>'
+}
+buttons.forEach((btn,i)=>btn.onclick=()=>pick(i))
+pick(0)
+const photos=__GALLERY__
+const names=[
+ ['portrait','Close-up','Crotchcrickets under the neon. Watch his eyes and the way his fingers curl around the wrench.'],
+   ['ready','Aiming','The elbow compresses the cloth while his hands hold the sight line.'],
+   ['running-side','Sprint','The preview follows Crotchcrickets across the lot. The rig compensates for hip movement while each sneaker is planted.'],
+   ['run','Parking lot','Crotchcrickets approaches the two open service bays.'],
+ ['orbit','Crotchcrickets','The supplied character model in the parking lot. Hold V in play to orbit.'],
+ ['aim','Shoulder','Press X to switch shoulders. When the target is visible the sight follows him through the move.'],
+   ['shatter','Glass','A shot breaks one pane. The other seven stay intact.'],
+   ['entry','Vault','From inside the service office, the fifth preview shot shows Crotchcrickets tucking his knees over the sill.'],
+   ['change','Previous hero','The same shot under the sign, first with the earlier character and then with the supplied Blender model.'],
+   ['model','Full body','The white sneakers, denim and orange windbreaker in the real-time viewer. Drag in the viewer to rotate around Crotchcrickets.'],
+   ['model-back','Rear view','The jacket bends with the shoulders and the light follows the folds.'],
+   ['approach','Road service','Compare the route to the garage before and after Earl parked his service truck across the spaces outside Bay 02.'],
+   ['tape-game','Bay 02','Look up above the red service chest at the left edge of the bay. The VCR sits on top of the CRT.'],
+   ['vhs','VHS','Drag the slider to see the picture disappear into snow. Open Watch the VHS and select Play sound for a close-up of the loop.'],
+   ['tracking','Tracking','The picture briefly loses color as the tracking band travels across the curved glass. The VCR counter follows the clip.'],
+   ['dial','Bay radio','The cassette radio on the service chest plays the song from the supplied video on a continuous loop.'],
+   ['taunt','Ten grand','Hold V and press T to see Crotchcrickets point, make a fist or hold out his palm as he taunts Earl.'],
+   ['savvy','Savvy Crotch','Earl stumbles and guards his ribs. The remark comes just after the wrench lands.'],
+   ['tears','Broken sob','Let Earl finish his plea after the first wrench hit. His voice breaks into a sob and a wet gurgle.'],
+   ['last-laugh','Last laugh','The view from the floor of Bay 02. Open the sound booth to preview all five lines.'],
+   ['nm-face','Back from the dead','Earl gets up in Bay 02. The same character mesh carries both skins through the 2.5-second transformation.'],
+   ['nm-jump','Sidestep','The red line on the radar shows where Earl is committed to landing. Move across it at the striped edge.'],
+   ['nm-over','Over the edge','The chase ends only after Earl goes over a ledge and hits the ground.'],
+   ['nm-choose','Fresh meat','The first-person view from the rooftop. Earl looks you over before he lunges.'],
+   ['pawn-door','Lucky 7','The cash and gold signs flank the entrance beside the last bay.'],
+   ['pawn-scan','Savvy Mode','Tab or SM lights up the shelves. Take an item and it disappears from the rack.'],
+   ['sneak-beating','Overtime','The quick finish is still available between hits.'],
+   ['sneak-cue','Cleaver','Wait for a key to light up and answer before the timer runs out.'],
+   ['claim-ticket','Ticket 07','Scan the gold window for your first clue.'],
+   ['bag-slow','Slow motion','The camera swings around as the first prompt comes up.'],
+   ['bag','Plastic bag','The white marker speeds up and the gold zone shrinks between rounds.'],
+   ['wrench-bill','Revenge-O-Meter','Two heavy wrench strikes pushed this finish into the red. The getaway receipt uses the same reading.'],
+   ['service','Amber lights','Follow the amber beacon toward Bay 02. The rear wheel is a good place to try F.'],
+   ['lean','Over the bed','Move the slider from the low stance to the sight line. From the rear wheel Crotchcrickets can stand to shoot over the bed. The cab blocks that shot.'],
+   ['corner','Corner','Crotchcrickets steps past the right edge of the garage pillar. Let go of aim and he returns to his previous position.'],
+   ['cover-fire','Under cover','The tenth preview scene follows the hand up the side of the truck, then moves behind the player as he fires.'],
+   ['neon','Neon','Compare the title art with the live 3D model. The new camera shows his right shoulder and the garage across the lot.'],
+   ['truck','Pickup','Rain on the asphalt breaks up the reflection of the service lights.'],
+ ['office','Office','The desk phone calls Earl to the second bay.'],
+ ['lift','Lift','The ceiling lights cast shadows onto the floor as the lift comes down.'],
+ ['drum','Drum','Fire, flying fragments and expanding smoke mark the fuel drum finish.'],
+ ['low','Low blow','Earl bends his knees and grabs his groin. While he recovers, he stops shooting.'],
+ ['stumble','Leg hit','Earl buckles on the injured side. He limps when he starts moving again.'],
+ ['reload','Reload','The slide locks back on empty. Crotchcrickets lowers his gaze as he reaches for a fresh magazine.'],
+ ['swing','Contact','The wrench follows the height you aimed at. Step out of reach during the swing and it misses.'],
+ ['pistol','Pistol','The camera stays on your shoulder as Earl falls. You can head for the sedan as soon as the objective changes.'],
+ ['shotgun','Shotgun','A cloud of smoke hangs over the sights before the pump ejects the spent shell.'],
+ ['grip','Grip','A closer look at the wrench hand. Each finger bends separately as the wrist turns.'],
+ ['blast','Flash','The muzzle flash lights up the sleeve, palm and face during recoil.'],
+ ['pump','Ejection','The left hand rides the wooden fore-end back as the spent hull comes out.'],
+ ['impact','Fall','Earl loses his footing halfway through a step. The animation follows his momentum until he settles on the garage floor.']
+]
+const gallery=document.getElementById('gallery')
+const old=document.getElementById('old'),bar=document.getElementById('bar'),controls=document.getElementById('versus'),slider=controls.querySelector('input')
+function reveal(n){
+ slider.value=n
+ old.style.clipPath='inset(0 '+(100-n)+'% 0 0)'
+ bar.style.left=n+'%';bar.hidden=n<=0||n>=100||controls.hidden
+ document.getElementById('showOld').setAttribute('aria-pressed',String(n===100))
+ document.getElementById('showNew').setAttribute('aria-pressed',String(n===0))
+}
+slider.oninput=()=>reveal(+slider.value)
+document.getElementById('showOld').onclick=()=>reveal(100)
+document.getElementById('showNew').onclick=()=>reveal(0)
+if(!photos.run)document.getElementById('shots').hidden=true
+for(const [key,title,caption] of names){
+ if(!photos[key])continue
+ const b=document.createElement('button');b.textContent=title;gallery.append(b)
+ b.onclick=()=>{
+    for(const button of gallery.children)button.setAttribute('aria-pressed',String(button===b))
+    const frame=document.getElementById('still');frame.src=photos[key];frame.alt=caption
+    const cover=['lean','corner','cover-fire'].includes(key)
+    document.getElementById('showOld').textContent=key==='neon'?'Title art':key==='vhs'?'Snow':cover?'In cover':'Before'
+    document.getElementById('showNew').textContent=key==='neon'?'Live 3D':key==='vhs'?'Signal':cover?'Exposed':'After'
+    old.alt=key==='neon'?'Title art':key==='vhs'?'CRT signal loss':cover?'Crotchcrickets behind cover':'Earlier build'
+    slider.setAttribute('aria-label',key==='vhs'?'Reveal static on the CRT':cover?'Reveal the sheltered pose':'Reveal earlier image')
+    old.hidden=controls.hidden=!photos['old-'+key]
+    if(!old.hidden)old.src=photos['old-'+key]
+    reveal(0)
+    document.getElementById('view').textContent=caption
+ }
+}
+if(location.hash==='#neon'||location.hash==='#cover'){
+ Array.from(gallery.children).find(b=>b.textContent===(location.hash==='#neon'?'Neon':'Under cover'))?.click()
+ window.addEventListener('load',()=>document.getElementById('shots').scrollIntoView())
+}else gallery.firstElementChild?.click()
+</script>
+<script>const ASSETS=__SOUND__;/*audition*/</script>
+<!--credits-->
+</body></html>

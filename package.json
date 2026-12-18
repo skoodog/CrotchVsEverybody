@@ -1,0 +1,23 @@
+{
+  "name": "crotchcrickets-gets-revenge",
+  "version": "1.0.0",
+  "description": "An offline third-person revenge game set in a Tennessee strip mall.",
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "test": "node tools/check.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "three": "^0.180.0"
+  },
+  "private": true
+}

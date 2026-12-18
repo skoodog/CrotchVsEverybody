@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Crotchcrickets Gets Revenge</title><style>/*styles*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 2 21 12 5 22Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M2 20V4h8l3 3h9v13H2Zm0-10h20"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M9 5h6q5 0 6 5l2 7q-1 5-5 1l-2-2H8l-2 2q-4 4-5-1l2-7q1-5 6-5Z"/><path d="M6 11h5M8.5 8.5v5M15 12h.2M18 10h.2"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2ZM15 8q4 4 0 8M18 5q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M2 9h4l5-5v16l-5-5H2ZM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="full" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+<symbol id="small" viewBox="0 0 24 24"><path d="M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M4 10a8 8 0 0 1 16 0c0 4-8 12-8 12S4 14 4 10Z"/><circle cx="12" cy="10" r="3"/></symbol>
+<symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M1 12h6m10 0h6M12 1v6m0 10v6"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="m10 4-8 8 8 8M2 12h20"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M4 9a9 9 0 1 1 0 6m0-12v6h6"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><path d="M4 4h16v16H4Z" fill="currentColor"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 4v16m8 0V4" stroke-width="5"/></symbol>
+</defs></svg>
+<canvas id="world"></canvas>
+<div id="shade"></div>
+<div id="hud" hidden>
+  <div id="scanFilm"></div>
+  <div id="scope" hidden><strong>SAVVY MODE</strong><span id="readout"></span></div>
+  <div id="scanTag" hidden></div><div id="pawnPin" hidden></div>
+  <div id="claim" hidden></div>
+  <div id="rhythm" hidden>
+    <div id="stamps"></div>
+    <div class="measure"><strong id="round"></strong><b id="rhythmHint"></b></div>
+    <div class="track"><i id="gold"></i><i id="beatNeedle"></i></div>
+    <div class="pads"><button data-code="KeyA">A</button><button data-code="KeyD">D</button><button data-code="Space">SPACE</button></div>
+  </div>
+  <div id="timing" hidden><span>SAVVY  /  <b id="beat"></b></span><div><button id="leftCue">A</button><button id="rightCue">D</button><button id="endCue">SPACE</button></div><i><i id="countdown"></i></i><strong id="cue" hidden></strong></div>
+  <div id="choice" hidden><button id="fastFinish"><kbd>E</kbd> Quick finish</button><button id="slowFinish"><kbd>G</kbd> Beatdown</button></div>
+  <div id="nightBoard" hidden><small>EARL &nbsp; / &nbsp; VIRAL</small><div><b id="nightStage"></b><span id="nightValue"></span></div><i><b id="nightBar"></b></i></div>
+  <div id="nightHint" hidden>SIDESTEP NOW</div>
+  <div id="roofPin" hidden></div>
+  <div id="nightIntro"><small>NIGHTMARE MODE</small><strong>BACK FROM THE DEAD</strong></div>
+  <div id="objective"><div class="eyebrow"><svg><use href="#target"/></svg><span id="state">CHAPTER 01</span></div><div id="task"></div><div id="extra"></div></div>
+  <span id="marker"></span><div id="points"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i></div>
+  <div id="hit">×</div>
+  <div id="interact"></div><div id="toast" role="status"></div>
+  <div id="revenge" role="meter" aria-label="Revenge-O-Meter" aria-valuemin="0" aria-valuemax="100"></div>
+  <div id="blackout"></div><button id="skipScene" hidden><kbd>SPACE</kbd> Skip</button>
+  <div id="earlLine" hidden><b>EARL</b><span></span></div>
+  <div id="location"><div id="area"></div><small>DEADCREEK PLAZA &nbsp; / &nbsp; TENNESSEE</small></div>
+  <div id="radar"><canvas id="map" width="392" height="392"></canvas><div id="health"><b>+</b><div><i></i></div></div></div>
+  <div id="gear"><div id="ammo"></div><span id="weapon"></span><div id="weapons"></div></div>
+  <div id="feedback"></div><div id="hints"></div>
+  <button id="pause" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
+  <div id="touch"><button id="sm" aria-pressed="false" aria-label="Savvy mode">SM</button><div id="stick"><i></i></div><button id="taunt">TAUNT</button><button id="brace" hidden>COVER</button><button id="action">USE</button><button id="swap">SWAP</button><button id="fire">FIRE</button><button id="aim">AIM</button></div>
+</div>
+<div id="front">
+  <div id="art"></div><canvas id="rain"></canvas><div id="vignette"></div>
+  <div id="utils">
+    <button id="volume" aria-label="Toggle sound" title="Sound"><svg><use href="#sound"/></svg></button>
+    <span></span><button id="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen"><svg><use href="#full"/></svg></button>
+  </div>
+  <main id="home">
+    <h1><img id="logo" alt="Crotchcrickets Gets Revenge" draggable="false"></h1>
+    <nav id="primary" aria-label="Main menu"></nav>
+  </main>
+  <section id="sheet" hidden></section>
+  <footer><div id="chapter"><span class="stripes"></span><b>CHAPTER 01</b><i></i>THE $10,000 FIX</div>
+    <div id="keys"><kbd>↑</kbd><kbd>↓</kbd> Navigate <kbd>↵</kbd> Select</div>
+  </footer>
+</div>
+<aside id="reel" hidden aria-label="Animation preview">
+  <span id="take"></span>
+  <button id="tapeSound" hidden>Play sound</button>
+  <div id="inspect" hidden>
+   <button id="pose" aria-label="Switch weapon pose">Wrench</button>
+   <button id="closer" aria-label="Toggle close-up">Close-up</button>
+   <span>Drag to rotate</span>
+  </div><div>
+   <button id="prevTake" aria-label="Previous scene">‹</button>
+   <button id="freeze">Pause</button>
+   <button id="nextTake" aria-label="Next scene">›</button>
+   <button id="returnHome">Main menu</button>
+  </div>
+</aside>
+<div id="loading" hidden><div><em></em>DEADCREEK PLAZA <small>OUTSIDE NASHVILLE, TN</small></div></div>
+<script>const ASSETS=/*assets*/;</script>
+<script>/*game*/</script>
+<!--credits-->
+</body></html>

@@ -1,0 +1,30 @@
+const path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
+module.exports=async function lastLaugh(page,snap){
+ const file=pathToFileURL(path.resolve('Play.html')).href+'#lastlaugh'
+ // The preceding story test has a stepped animation clock. Navigate to
+ // a new document even when only the filename fragment has changed.
+ await page.goto('about:blank')
+ await page.goto(file)
+ const start=page.getByRole('button',{name:/Watch Earl/i})
+ await start.click()
+ await page.waitForSelector('#hud.lastLaugh #earlLine:not([hidden])',{timeout:30000})
+ await page.waitForFunction(()=>window.plays.some(([duration])=>duration>23&&duration<24),null,{timeout:5000})
+ const first=await page.locator('#earlLine span').innerText()
+ await page.waitForTimeout(1010);await snap('gloat-live')
+ await page.keyboard.press('p')
+ await page.getByRole('button',{name:'Resume'}).click()
+ await page.waitForSelector('#hud.lastLaugh #earlLine:not([hidden])',{timeout:10000})
+ await page.waitForSelector('#sheet:not([hidden])',{timeout:18000})
+ const voices=await page.evaluate(()=>window.plays.filter(([duration])=>duration>23&&duration<24))
+ assert(voices.length===2&&voices[1][2]>voices[0][2],'Voice did not resume after pause')
+ await page.getByRole('button',{name:'Another take'}).click()
+ await page.waitForSelector('#hud.lastLaugh #earlLine:not([hidden])',{timeout:18000})
+ const next=await page.locator('#earlLine span').innerText()
+ assert.notEqual(first,next)
+ await page.keyboard.press('Space')
+ await page.waitForSelector('#sheet:not([hidden])')
+ await page.getByRole('button',{name:'Start game'}).click()
+ await page.waitForSelector('#hud:not([hidden]):not(.lastLaugh)')
+ await page.keyboard.press('p')
+ console.log('Live defeat audio',JSON.stringify({first,next,voices}))
+}

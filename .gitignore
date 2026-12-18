@@ -1,0 +1,11 @@
+node_modules/
+temp/
+.vercel/
+dist/
+.env
+.env.*
+*.zip
+*.log
+Thumbs.db
+.DS_Store
+/src/T_Pose.glb
