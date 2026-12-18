@@ -1,0 +1,7 @@
+{
+  "framework": null,
+  "ignoreCommand": "test ! -f tools/stage.cjs",
+  "installCommand": "",
+  "buildCommand": "node tools/stage.cjs",
+  "outputDirectory": "dist"
+}
