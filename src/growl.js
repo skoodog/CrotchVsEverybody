@@ -75,7 +75,7 @@ export function calls(n,speed,dt){
  if(phase==='sniff')v.push(['inhale','pant',a,.79,.76],['scent','moan',a-1.19,.39,.68,1.61])
  if(phase==='windup')v.push(['growl','moan',a,1.09,.73,.34])
  if(phase==='windup'||phase==='pounce'||phase==='land'&&n.launched||phase==='drop'){
-   const at=phase==='windup'?a-.68:phase==='pounce'?a+.14:n.airTime+.14+a
+   const at=phase==='windup'?a-1.36:phase==='pounce'?a+.14:n.airTime+.14+a
    v.push(['cry','shriek',at,.91,.89],['chest','shriek',at-.038,.56,.61])
  }
  return v

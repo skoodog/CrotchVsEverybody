@@ -1,7 +1,7 @@
 const path=require('path'),{pathToFileURL}=require('url'),assert=require('node:assert/strict')
 // From title to bus using only the keyboard and a stepped animation clock.
 // Observe the actual browser sources to verify that every cue is connected.
-module.exports=async function nightStory(page,snap){
+module.exports=async function nightStory(page,snap,touch=false){
  await page.goto('about:blank')
  await page.setViewportSize({width:864,height:486})
  await page.addInitScript(()=>{
@@ -31,7 +31,7 @@ module.exports=async function nightStory(page,snap){
  await page.keyboard.down('Shift')
  for(const [k,n] of [['ArrowLeft',16],['w',62],['a',6],['w',8],['ArrowRight',13],['w',70]])await hold(k,n)
  await page.keyboard.up('Shift')
- await hold('ArrowRight',25)
+ await hold('ArrowRight',19)
  assert.match(await page.locator('#task').innerText(),/dodge/i)
  const stage=await page.evaluate(()=>{
    const label=document.querySelector('#nightStage')
@@ -39,11 +39,21 @@ module.exports=async function nightStory(page,snap){
    return label.innerText
  })
  assert.equal(stage,'LOCKED ON')
- await hold('a',8);await advance(42)
+ await page.evaluate(()=>{for(let j=0;j<28&&document.getElementById('nightHint').dataset.phase==='wait';j++)sim(1)})
+ assert.equal(await page.getAttribute('#nightHint','data-phase'),'now')
+ if(touch){
+   await snap('nm-dodge-touch')
+   const rect=await page.locator('#dodgeKeys [data-key="KeyD"]').boundingBox()
+   await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2)
+ }else await page.keyboard.press('a')
+ await advance(2)
+ assert.equal(await page.getAttribute('#nightHint','data-phase'),'clear')
+ await advance(43)
  await page.setViewportSize({width:1600,height:900})
  await page.waitForTimeout(370)
  assert.match(await page.locator('#sheet').innerText(),/last bus out/i)
  assert(await page.locator('#front.pickup').isVisible())
+ if(touch){console.log('Tap D to dodge on the rooftop and reach the bus passed');return}
  await snap('nm-bus')
  const voices=await page.evaluate(()=>heard)
  console.log('Nightmare keyboard win / voices',JSON.stringify(voices))

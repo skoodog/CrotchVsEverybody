@@ -92,16 +92,16 @@ function show(id,result){
    rows.push(['Tab / SM','Savvy Mode · scan for clues and routes'],['5 / 6','Suppressed pistol / cycle pawn tools'])
    if(!undead)rows.push(['E / G','Behind Earl with wrench · quick / beatdown'])
    if(undead){
-     rows[2]=['A / D','Sidestep when Earl locks on']
+     rows[2]=['A / D','Press once when the ring reaches gold']
      rows[4]=['RMB','Aim at Earl’s head']
      rows[6]=['Q / 1 2 3','Pistol, wrench or recovered shotgun']
    }
-   html=label('pad',undead?'Nightmare':'Field guide')+'<h2>Controls</h2><div class="grid">'+rows.map(([a,b])=>'<span>'+a.split(' ').map(k=>k==='/'?' / ':'<kbd>'+k+'</kbd>').join('')+'</span><span>'+b+'</span>').join('')+'</div><p>'+ (matchMedia('(pointer:coarse)').matches?'Use the left stick to move. Drag on the right to look. Tap AIM and drag to choose a hit zone.':undead?'Get near the open edge, turn back toward Earl and sidestep as he crouches. A headshot stops him for 15 seconds.':'Hit A, D or Space on cue. For the bag, wait for the white bar to enter the gold zone.')+'</p>'
+   html=label('pad',undead?'Nightmare':'Field guide')+'<h2>Controls</h2><div class="grid">'+rows.map(([a,b])=>'<span>'+a.split(' ').map(k=>k==='/'?' / ':'<kbd>'+k+'</kbd>').join('')+'</span><span>'+b+'</span>').join('')+'</div><p>'+ (matchMedia('(pointer:coarse)').matches?(undead?'Tap A or D when the white ring reaches gold. Use the left stick to run and drag on the right to look.':'Use the left stick to move. Drag on the right to look. Tap AIM and drag to choose a hit zone.'):undead?'Bait Earl at the edge. Press A or D once when the white ring touches gold. A headshot stops him for 15 seconds.':'Hit A, D or Space on cue. For the bag, wait for the white bar to enter the gold zone.')+'</p>'
    opts=mode==='home'?[back,['Animation preview','play',openReel]]:[back];break
   }
   case 'brief':
    if(mode==='pause'&&game.nightMode){
-     html=label('target','Deadcreek Plaza &nbsp; / &nbsp; Nightmare')+'<h2>The last bus</h2><p>Earl’s back. Shoot his head for 15 seconds of breathing room. Get far enough ahead and he’ll have to sniff you out.</p><p>Run up the west ramp to the flashing beacons. Stand near the open edge. When he locks on, sidestep with A or D. Only the fall will finish him.</p>'
+     html=label('target','Deadcreek Plaza &nbsp; / &nbsp; Nightmare')+'<h2>The last bus</h2><p>Earl’s back. Shoot his head for 15 seconds of breathing room. Get far enough ahead and he’ll have to sniff you out.</p><p>Run up the west ramp to the flashing beacons. Stand near the open edge. When he locks on, press A or D once as the white ring reaches gold. You can also tap a side. Only the fall will finish him.</p>'
      opts=[resume,back];break
    }
    html=label('pin','Deadcreek Plaza &nbsp; / &nbsp; Outside Nashville, TN')+'<h2>The $10,000 Fix</h2><div class="targetPhoto"><div></div><section><small>Target &nbsp; / &nbsp; Mechanic</small>EARL “EASY MONEY” DOBBS</section></div><p>Crotchcrickets came in for a wiper blade. Earl wanted ten grand. Then he had the nerve to ask for a tip.</p><p><strong>Take out Earl and return to your red sedan.</strong> Ring the bell in Bay 01 and wait for Earl under the lift, or use the office phone to call him to the drum. The tax office holds the invoice and a shotgun.</p><p>Lucky 7 Pawn is next to Bay 03. Use Tab or SM to scan behind the till or follow ticket 07 from the GOLD window to the jewelry case and returns drawer. Stay unseen.</p>'
@@ -115,7 +115,7 @@ function show(id,result){
        html=label('target','Nightmare cleared &nbsp; / &nbsp; '+result.time)+'<h2>Last bus out.</h2><small>Headshots &nbsp; '+result.downed+' &nbsp; / &nbsp; Brutality &nbsp; 5 of 5</small>'
        opts=[['Play again','restart',night[2]],home]
      }else{
-       html=label('target','Nightmare &nbsp; / &nbsp; '+result.time)+'<h2>He caught you.</h2><p>Run up the ramp on the west side. Wait by the open edge and sidestep when Earl locks on. A headshot buys you 15 seconds.</p>'
+       html=label('target','Nightmare &nbsp; / &nbsp; '+result.time)+'<h2>He caught you.</h2><p>Run up the ramp on the west side. Wait by the open edge. Press A or D when the ring enters gold. A headshot buys you 15 seconds.</p>'
        opts=[retryNight,home]
      }
      break
@@ -311,6 +311,10 @@ $('fire').onpointerdown=ev=>{ev.target.setPointerCapture(ev.pointerId);game.poin
 $('fire').onlostpointercapture=()=>game.pointer(0,false)
 for(const [id,key] of [['sm','Tab'],['fastFinish','KeyE'],['slowFinish','KeyG'],['leftCue','KeyA'],['rightCue','KeyD'],['endCue','Space']]){
  $(id).onclick=()=>{if(mode==='game'){game.press(key);game.release(key)}}
+}
+for(const el of document.querySelectorAll('#dodgeKeys button'))el.onpointerdown=ev=>{
+ ev.preventDefault()
+ if(mode==='game'){game.press(el.dataset.key);game.release(el.dataset.key)}
 }
 for(const el of document.querySelectorAll('#rhythm button'))el.onpointerdown=ev=>{
  ev.preventDefault()

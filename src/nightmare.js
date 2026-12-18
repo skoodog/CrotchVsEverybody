@@ -2,6 +2,7 @@ import {V,PI,clamp,distance} from './graphics.js'
 import {buildRoof,high,foot,bait,low,lane,edge,climb,west,baseZ,roofY,floorY} from './rooftop.js'
 import {ease,infectedSkin} from './undead.js'
 import {sfx} from './audio.js'
+import {sidestep,launchTime} from './dodge.js'
 
 const $=id=>document.getElementById(id)
 const bearing=v=>Math.atan2(-v.x,-v.z)
@@ -17,7 +18,7 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
  const deck=buildRoof(scene,tex),skin=infectedSkin(earl,tex)
  const p=player.root.position,e=earl.root.position
  const ground=(x,z)=>canGo(x,z,true)&&low(x,z)
- const board=$('nightBoard'),hint=$('nightHint')
+ const board=$('nightBoard'),hint=$('nightHint'),dodge=sidestep(p,ground)
  function reset(s,enabled){
    deck.visible=!!enabled;skin.value=0
    $('hud').classList.toggle('night',!!enabled)
@@ -44,7 +45,8 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
      sfx('snarl')
    }
    if(next==='sniff'){n.armed=false;sfx('sniff')}
-   if(next==='windup')sfx('snarl')
+   if(next==='windup'){dodge.lock(s);sfx('snarl')}
+   else if(next!=='pounce')n.dodge=null
    if(next==='land'){
      if(n.launched&&n.floor===roofY)e.y=floorY(e.z)
      sfx('land')
@@ -129,6 +131,16 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    s.enemyPhase+=amount*3.72
    return Math.min(.69,amount/(dt*5.5+.00001))
  }
+ // Don't interrupt a sprint with a prompt for a charge that would
+ // immediately hit the ramp, a parked car or a rooftop vent.
+ function clearRun(d){
+   const onRoof=level(e)
+   for(let offset=.105;offset<d;offset+=.105){
+     const k=offset/d,x=e.x+(p.x-e.x)*k,z=e.z+(p.z-e.z)*k
+     if(onRoof?!high(x,z):!ground(x,z)||z<baseZ&&lane(x)&&e.z>=baseZ)return false
+   }
+   return true
+ }
  function launch(s,dt){
    const n=s.night
    const horizon=clamp(n.age/n.span,0,1)
@@ -154,7 +166,7 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
        e.y=n.floor;stage(s,'land');sfx('blade');toast('Deflected',.82)
        return 0
      }
-     if(Math.hypot(x-p.x,z-p.z)<.85&&Math.abs(p.y-n.floor)<1){
+     if(n.dodge?.result!=='clear'&&Math.hypot(x-p.x,z-p.z)<.85&&Math.abs(p.y-n.floor)<1){
        e.y=n.floor;stage(s,'land');hurt(34)
        return 0
      }
@@ -200,7 +212,7 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    }
    if(step==='windup'){
      if(threatened(s,distance(e,p))){stage(s,'circle');return 0}
-     if(n.age>=.82){
+     if(n.age>=launchTime){
        stage(s,'pounce');n.travel=0;n.floor=e.y
        n.length=clamp(n.range+3.27,4.43,9.64);n.span=.433+.028*n.length
      }
@@ -224,7 +236,7 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
      unobstructed(e.clone().add(V(0,1.04,0)),p.clone().add(V(0,1.04,0)))){
      if(zone(e)===1||zone(p)===1){
        if(d<1.24){hurt(22);stage(s,'land');return 0}
-     }else if(zone(e)===zone(p)){
+     }else if(zone(e)===zone(p)&&clearRun(d)){
        n.range=d;n.lock.copy(p).sub(e).setY(0).normalize()
        s.direction=earl.root.rotation.y=bearing(n.lock)
        stage(s,'windup')
@@ -255,16 +267,16 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    const rush=n.stage==='windup'||n.stage==='pounce'
    const status={circle:'FLANKING',rise:'REANIMATING',down:'REGENERATING',sniff:'SNIFFING',hunt:'HUNTING',land:'RECOVERING',windup:'LOCKED ON',pounce:'LUNGING',drop:'OVER THE EDGE'}
    const off=n.opening||n.stage==='drop'
-   board.hidden=off;hint.hidden=!rush
+   board.hidden=off;dodge.ui(n)
    board.dataset.danger=rush?'1':'0'
    $('nightStage').textContent=status[n.stage]
    $('nightValue').textContent=n.remaining?n.remaining.toFixed(1)+' s':n.stage==='sniff'?Math.max(0,n.sniff-n.age).toFixed(1)+' s':Math.round(d)+' m'
-   const progress=n.remaining?n.remaining/15:n.stage==='sniff'?1-n.age/n.sniff:rush?n.stage==='pounce'?1:n.age/.82:1-d/32
+   const progress=n.remaining?n.remaining/15:n.stage==='sniff'?1-n.age/n.sniff:rush?n.stage==='pounce'?1:n.age/launchTime:1-d/32
    $('nightBar').style.width=clamp(progress,0,1)*100+'%'
    $('state').textContent='NIGHTMARE  /  '+n.downed+' DOWN'+(n.downed===1?'':'S')
    const close=distance(p,bait)<2.8
    $('task').textContent=place===0?'Reach the west ramp':place===1?'Climb to the roof':close?'Dodge at the edge':'Reach the open edge'
-   $('extra').textContent=place===2?close?'Face Earl. Sidestep when he locks on.':'Follow the lights or try another ledge.':'Headshot buys 15 seconds'
+   $('extra').textContent=place===2?close?'Hit A or D when the ring reaches gold.':'Follow the lights or try another ledge.':'Headshot buys 15 seconds'
    if(n.stage==='circle')$('extra').textContent='He’s circling. Face him to keep him back.'
    const to=place===0?foot:bait
    pin.hidden=off||rush||distance(p,to)<1.48
@@ -278,5 +290,5 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    if(!n.remaining&&d<2.7)marker.hidden=true
    $('weapons').innerHTML=['1 PISTOL','2 WRENCH',s.loot?'3 SHOTGUN':''].map((w,i)=>s.weapon===i?'<b>'+w+'</b>':w).filter(Boolean).join(' · ')
  }
- return {reset,advance,frame,contact,ui,skin,ready,climb,low}
+ return {reset,advance,frame,contact,ui,skin,ready,climb,low,dodge}
 }

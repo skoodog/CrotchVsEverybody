@@ -27,7 +27,7 @@ Earl takes 2.5 seconds to change in the repair bay. Get clear of his charge. If 
 
 - Face Earl, hold the right mouse button to sight his head and press Space or the left mouse button. Only a pistol or shotgun headshot puts him down. He is back in pursuit 15 seconds later. The countdown includes the 2.5 seconds he spends getting up.
 - Sprint to the west side of the lot with Shift. Use the yellow arrows on the ramp. Stand near the black and yellow stripes between the two red lights. Turn back to face Earl.
-- When **SIDESTEP NOW** appears, use A or D to leave his line of attack. On touch screens, push the stick sideways. He has already picked his direction. A miss on flat ground gives you a short breather. A leap over an open high edge is the only permanent finish.
+- When the white ring shrinks into gold and **NOW** appears, press **A** or **D** once or tap the matching button. The game moves you sideways across Earl’s locked path. An early press, a late press or a held movement key misses the prompt. A miss on flat ground gives you a short breather. A leap over an open high edge is the only permanent finish.
 - The win cuts to an illustrated scene of Crotchcrickets boarding the bus with two adult bikini models. You can replay immediately.
 - If Earl catches you, watch him look you over in first person. **Feeding.html** opens the preview. Press Enter to play it. Pause with P and skip with Space. **Design.html** includes four Nightmare stills and the three new vocal cues in the sound booth.
 

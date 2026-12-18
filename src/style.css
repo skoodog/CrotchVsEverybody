@@ -171,7 +171,25 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #nightBoard i{display:block;background:#ffffff30;height:4px;margin-top:.27em}
 #nightBar{height:100%;display:block;background:#ffc766}
 #nightBoard[data-danger="1"] #nightBar{background:#ff3411}
-#nightHint{left:50%;top:28%;transform:translate(-50%,-50%);background:#bf2708ed;color:#fffbea;font:400 clamp(20px,2.2vw,46px) Display;padding:.18em .87em;letter-spacing:.04em;white-space:nowrap}
+#nightHint{--ring:clamp(130px,min(19vh,17vw),226px);left:50%;top:28%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;color:#fff4d8;font:400 clamp(17px,2.15vh,29px) Strong;letter-spacing:.07em;filter:drop-shadow(0 3px 6px #0009)}
+#dodgeFace{position:relative;width:var(--ring);height:var(--ring);margin:auto;display:grid;place-items:center}
+#dodgeFace svg{position:absolute;inset:0;width:100%;height:100%;stroke:none}
+#dodgeFace strong{position:relative;font:400 calc(var(--ring)*.118) Display;letter-spacing:0}
+#dodgeAction{background:#091014e8;border-top:2px solid #ffa733;padding:.18em .56em .21em}
+#dodgeKeys{display:flex;align-items:center;justify-content:center;gap:.5em;margin-top:.26em}
+#dodgeKeys span{font:400 .7em Mono}
+#dodgeKeys button{font:400 1.24em Strong;min-width:2.45em;background:#0c1419ee;color:#ffedcd;border:1px solid #ffce8eaa;padding:.17em .4em;pointer-events:auto;touch-action:manipulation}
+#nightHint[data-phase=now] :is(#dodgeKeys button,#dodgeAction){background:#ffcb54;color:#301809;box-shadow:0 0 18px #ffb03966}
+#nightHint[data-phase=now] #dodgeBand{stroke:#ffcb54}
+#nightHint[data-phase=now] #dodgeCursor{stroke:#fff;stroke-width:5}
+#nightHint[data-phase=clear] #dodgeBand{stroke:#61fbc6}
+#nightHint[data-phase=clear] #dodgeAction{color:#81ffd9;border-color:#81ffd9}
+#nightHint:is([data-phase=early],[data-phase=late]) #dodgeBand{stroke:#ee4f25}
+#nightHint:is([data-phase=early],[data-phase=late]) #dodgeAction{color:#ff8665;border-color:#f53}
+#hud.night:has(#nightHint:not([hidden])) :is(#marker,#interact,#toast,#hints,#pawnPin,#scanTag){display:none}
+@media(pointer:coarse){#dodgeKeys button{min-width:62px;min-height:46px}}
+@media(max-height:580px){#nightHint{--ring:110px;top:37%;font-size:15px}}
+@media(max-width:580px){#nightHint{--ring:134px;top:38%}}
 #roofPin{font:400 clamp(13px,1.07vw,24px) Strong;transform:translate(-50%,-50%);padding:.19em .4em;background:#071912dc;color:#a0ffd2;white-space:nowrap;border-bottom:2px solid #81ecba}
 #front.pickup #art{background-size:cover;background-position:center;height:100%;mask-image:none}
 #front.pickup #vignette{background:linear-gradient(0deg,#010709c9,transparent 42%)}

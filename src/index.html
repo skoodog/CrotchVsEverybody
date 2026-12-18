@@ -36,7 +36,18 @@
   <div id="timing" hidden><span>SAVVY  /  <b id="beat"></b></span><div><button id="leftCue">A</button><button id="rightCue">D</button><button id="endCue">SPACE</button></div><i><i id="countdown"></i></i><strong id="cue" hidden></strong></div>
   <div id="choice" hidden><button id="fastFinish"><kbd>E</kbd> Quick finish</button><button id="slowFinish"><kbd>G</kbd> Beatdown</button></div>
   <div id="nightBoard" hidden><small>EARL &nbsp; / &nbsp; VIRAL</small><div><b id="nightStage"></b><span id="nightValue"></span></div><i><b id="nightBar"></b></i></div>
-  <div id="nightHint" hidden>SIDESTEP NOW</div>
+  <div id="nightHint" hidden>
+    <div id="dodgeFace">
+      <svg viewBox="0 0 160 160" aria-hidden="true" fill="none">
+        <circle cx="80" cy="80" r="76" fill="#071114" fill-opacity=".69" stroke="#f1eadc" stroke-opacity=".36"/>
+        <circle id="dodgeBand" cx="80" cy="80" r="37" stroke="#ffad30" stroke-width="16"/>
+        <circle id="dodgeCursor" cx="80" cy="80" r="74" stroke="white" stroke-width="3.2"/>
+      </svg>
+      <strong id="dodgeWord">WAIT</strong>
+    </div>
+    <div id="dodgeAction">HIT ON GOLD</div>
+    <div id="dodgeKeys"><button data-key="KeyA" aria-label="Sidestep left">‹ A</button><span>OR</span><button data-key="KeyD" aria-label="Sidestep right">D ›</button></div>
+  </div>
   <div id="roofPin" hidden></div>
   <div id="nightIntro"><small>NIGHTMARE MODE</small><strong>BACK FROM THE DEAD</strong></div>
   <div id="objective"><div class="eyebrow"><svg><use href="#target"/></svg><span id="state">CHAPTER 01</span></div><div id="task"></div><div id="extra"></div></div>

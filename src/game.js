@@ -152,6 +152,7 @@ export async function createGame(end){
    }
    if(s.night?.stage==='drop')return
    if(s.bagging){answer(s,code);return}
+   if(s.night?.dodge&&nights.dodge.press(s,code))return
    keys.add(code)
    if(s.night?.opening)return
    if(s.vault)return
@@ -912,6 +913,7 @@ export async function createGame(end){
    if(s.cover&&(Math.abs(fx)>.39||is('ShiftLeft')||is('ShiftRight')))leaveCover(s)
    if(!s.cover)s.brace=Math.max(0,s.brace-dt*6)
    if(s.night?.opening||s.night?.stage==='drop'){s.velocity.set(0,0,0);s.strideSpeed=0}
+   else if(s.night?.dodge)nights.dodge.move(s,dt)
    else if(s.ambush)ambush.update(s,dt,s.shooting||keys.has('Space')||keys.has('KeyG'))
    else if(s.bagging){
      const outcome=struggle(s,p,earl,dt)

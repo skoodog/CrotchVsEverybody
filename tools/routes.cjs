@@ -55,6 +55,7 @@ module.exports=async function testRoutes(page,base,snap){
  await require('./revenge.cjs')(page,snap)
  await require('./defeat.cjs')(page,snap)
  await require('./nightmare.cjs')(page,snap)
+ await require('./dodge.cjs')(page,snap)
  await require('./pawn.cjs')(page,snap)
  await require('./tuner.cjs')(page,base,snap)
  await page.evaluate(()=>{

@@ -36,8 +36,8 @@ module.exports=async function nightmare(page,snap){
    goNight();tick(51);tapNight('Digit4')
    const locked=g.s.weapon===0
    awaitStage('windup')
-   g.s.yaw=0;g.press('KeyA');tick(10);g.release('KeyA')
-   awaitStage('land',40)
+   g.s.yaw=0;tick(19);tapNight('KeyA')
+   awaitStage('land',50)
    return {active,risen,body,hit,prone,rise,almost,back,locked,miss:g.s.night.misses,hp:g.s.health,survives:!window.result}
  })
  console.log('Nightmare combat',JSON.stringify(combat))
@@ -62,7 +62,7 @@ module.exports=async function nightmare(page,snap){
    awaitStage('windup')
    const onRoof=g.p.y===4.56&&g.e.y===g.p.y
    const lock=g.s.night.lock.clone()
-   g.press('KeyA');tick(10);g.release('KeyA')
+   tick(19);tapNight('KeyA')
    awaitStage('pounce',20);tick(6)
    return {sniff,stationary,onRoof,committed:lock.equals(g.s.night.lock),leap:g.e.y>5.1}
  })
@@ -74,7 +74,7 @@ module.exports=async function nightmare(page,snap){
  assert(win?.win&&win.night&&win.damage===0)
  const fall=await page.evaluate(()=>{
    toRoof()
-   let i=320
+   let i=460
    while(!g.s.defeat&&i-->0)tick()
    if(!g.s.defeat?.infected)throw Error('Missed undead death')
    tick(47)
