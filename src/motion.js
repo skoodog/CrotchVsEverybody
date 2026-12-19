@@ -77,7 +77,7 @@ export function stance(leg,phase,gait,run,crouch,speed,forward,lateral,body,inju
 
 // Solve a wrist target in chest space using an elbow pole on the outside.
 // This keeps both wrists on the same weapon through kick and pitch changes.
-function reachHand(limb,target,weight){
+export function reachHand(limb,target,weight){
  const {shoulder,forearm,hand,s}=limb
  v.copy(target).sub(shoulder.position)
  const d=clamp(v.length(),.069,.6275)

@@ -28,11 +28,13 @@ export function sidestep(p,ground){
    if(code!=='KeyA'&&code!=='KeyD')return false
    if(a.result||n.stage!=='windup')return true
    const state=phase(n)
+   a.stop=n.age
    if(state!=='now'){
      a.result=state==='wait'?'early':'late'
      sfx('miss')
      return true
    }
+   if(n.drill)n.drill.tap=n.age
    a.result='clear';a.from=p.clone();a.start=n.age
    a.side=code==='KeyA'?-1:1
    leaveCover(s)
@@ -74,7 +76,7 @@ export function sidestep(p,ground){
    ring.dataset.phase=state
    $('dodgeWord').textContent=labels[state]
    $('dodgeAction').textContent=state==='clear'?(a.tuck?'DUCKED':a.side<0?'DODGED LEFT':'DODGED RIGHT'):state==='early'||state==='late'?'MISSED':state==='now'?'SIDESTEP':'HIT ON GOLD'
-   cursor.setAttribute('r',radius(a.start??(n.stage==='windup'?n.age:launchTime)))
+   cursor.setAttribute('r',radius(a.stop??(n.stage==='windup'?n.age:launchTime)))
  }
  return {press,lock,ui,move}
 }

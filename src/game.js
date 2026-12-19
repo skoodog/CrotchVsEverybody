@@ -11,9 +11,11 @@ import {cinema} from './film.js'
 import {showcase} from './showcase.js'
 import {actor} from './actors.js'
 import {swingAssist,takeHit} from './impacts.js'
+import {backRoom} from './backroom.js'
+import {getaway} from './getaway.js'
 import {plaza} from './plaza.js'
 import {calls} from './growl.js'
-import {sfx,crunch,crinkle,tune,quietBay,muteGrowl,growl} from './audio.js'
+import {sfx,engine,crunch,crinkle,tune,quietBay,muteGrowl,growl} from './audio.js'
 import {voiceTrack} from './lines.js'
 import {searchMode} from './savvy.js'
 import {stock} from './stock.js'
@@ -52,6 +54,8 @@ export async function createGame(end){
  const marks=scars(scene,world.surfaces)
  const pyro=ignition(scene,tankPoint),debrisFX=debris(scene,world.panes)
  const hitLight=lamp(scene,0,0,0,0xff9138,0,6),flare=halo(scene,0,0,0,0xff921d,1)
+ const table=backRoom(world.door,renderer,tex)
+ const ride=getaway(scene,tex,world,player,cam,trip=>{s.trip=trip;finish(true)})
  const nights=nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unobstructed,finish})
  const savvy=searchMode(scene,world,player,earl,cam,select,toast,clearSight)
  const claim=checkout(scene,p,e,earl,select,toast,clearSight)
@@ -63,7 +67,7 @@ export async function createGame(end){
  const items=[
    ['lift',world.panel,'Service lift'],['tank',tankPoint,'Fuel drum'],['phone',V(-6.33,1,-3.54),'Call bay 02'],
    ['paper',world.receipt.position,'Take original invoice'],['loot',world.loot.position,'Take shotgun'],['kit',world.kit.position,'First aid'],
-   ['escape',escapePoint,'Leave the plaza']
+   ['escape',escapePoint,'Drive the getaway']
  ].map(([id,pos,label])=>{
    const node=document.createElement('div');node.className='interest';$('points').append(node)
    return {id,pos,label,node}
@@ -92,9 +96,9 @@ export async function createGame(end){
   renderer.setSize(innerWidth,innerHeight,false)
  }
  window.addEventListener('resize',resize);resize()
- function reset(nightMode=false,shopStart=false){
+ function reset(nightMode=false,shopStart=false,practice=false){
    s={...initializeController(),pressure:0,blows:0,brace:0,cover:null,pump:0,rest:0,memory:V(),lost:0,search:0,everAlert:false,time:0,crouch:0,lateral:0,forward:1,impact:null,stun:0,limp:0,badArm:0,retreat:0,strike:'',yaw:.168,pitch:.128,health:100,enemyHP:100,weapon:0,ammo:[12,0,4],reload:0,shot:0,phase:0,enemyPhase:0,patrol:0,wait:3,attack:0,alert:false,duck:false,loot:false,paper:false,kit:false,lift:0,call:'',callTime:0,tank:true,hurt:0,dead:0,aim:0,kick:0,enemyKick:0,shake:0,tracer:0,hit:0,glow:0,toast:0,shooting:false,aiming:false,found:false,running:true,path:[],routeTimer:0,miss:0,damage:0,shots:0,anger:0,active:null,direction:PI}
-   clear();defeat.reset();plastic.reset();dialogue.reset();dial(s,0)
+   clear();table.reset();ride.reset();player.grip.visible=true;defeat.reset();plastic.reset();dialogue.reset();dial(s,0)
    $('hud').classList.remove('clean')
    zoom=0;p.set(5.12,0,16.35);e.set(9.62,0,-3.87)
    for(let g of [world.loot,world.receipt,world.kit,world.barrel])g.visible=true
@@ -106,15 +110,17 @@ export async function createGame(end){
    nights.reset(s,nightMode);savvy.reset(s);claim.reset(s)
    if(shopStart&&!nightMode){p.set(26.8,0,2.52);s.yaw=0;s.pitch=.105;s.welcome=true;claim.locate(s)}
    if(!nightMode)$('hints').insertAdjacentHTML('afterbegin','<span><kbd>TAB</kbd> SAVVY</span>')
-   player.root.rotation.y=-s.yaw;earl.root.rotation.y=PI
+   if(practice){p.set(2.77,0,17.49);s.yaw=-2.17}
+   player.root.rotation.y=-s.yaw;earl.root.rotation.y=s.night?.drill?0:PI
    player.pose({});earl.pose({viral:s.night});camera(0);interfaceFrame()
+   if(practice)startCar(true)
  }
  function orbitEnd(){
    if(s?.orbit){s.yaw=s.orbit.yaw;s.pitch=s.orbit.pitch;s.orbit=null}
  }
  function release(key){if(key==='KeyV')orbitEnd();keys.delete(key)}
  function clear(){
-   defeat.silence();muteGrowl()
+   defeat.silence();muteGrowl();engine(null)
    dialogue.stop();quietBay();world.tv.pause();orbitEnd();keys.clear();stick=[0,0];tracking=false
    if(s){s.shooting=false;s.aiming=false
      if(s.cover){s.cover.pending=false;s.cover.pop=0}
@@ -122,7 +128,7 @@ export async function createGame(end){
  }
  function toast(message,life=3){$('toast').textContent=message;s.toast=life;$('toast').hidden=false}
  function look(x,y){
-   if(s.defeat||s.ambush||s.night?.opening||s.night?.stage==='drop'||s.vault||s.bagging)return
+   if(table.active||s.ride||s.night?.drill||s.defeat||s.ambush||s.night?.opening||s.night?.stage==='drop'||s.vault||s.bagging)return
    const k=(s.aiming?.00142:.0025)
    s.yaw+=clamp(x,-220,220)*k;s.pitch=clamp(s.pitch+y*k,-.93,.98)
    tracking=false
@@ -146,6 +152,8 @@ export async function createGame(end){
    sfx(s.weapon===2?'shell':'reload')
  }
  function press(code){
+   if(table.active){table.command(code);return}
+   if(s.ride){keys.add(code);ride.press(s.ride,code);return}
    if(s.defeat){
      if((code==='Space'||code==='Enter')&&s.defeat.t>.4)finish(false)
      return
@@ -153,6 +161,7 @@ export async function createGame(end){
    if(s.night?.stage==='drop')return
    if(s.bagging){answer(s,code);return}
    if(s.night?.dodge&&nights.dodge.press(s,code))return
+   if(s.night?.drill)return
    keys.add(code)
    if(s.night?.opening)return
    if(s.vault)return
@@ -205,6 +214,7 @@ export async function createGame(end){
    if(code==='Space')attack()
  }
  function pointer(which,down){
+   if(table.active||s.ride||s.night?.drill)return
    if(s.defeat){
      if(which===0&&down&&s.defeat.t>1.35)finish(false)
      return
@@ -609,6 +619,12 @@ export async function createGame(end){
  }
  function interact(){
    const id=s.active
+   if(id==='knock'){
+     clear()
+     table.enter()
+     if(document.pointerLockElement)document.exitPointerLock()
+     return
+   }
    if(id==='claim'){claim.collect(s);return}
    if(id?.startsWith('collect:')){savvy.collect(s,id.slice(8));return}
    if(id==='vault'&&s.sill&&!s.vault){
@@ -623,7 +639,7 @@ export async function createGame(end){
      return
    }
    if(!id||!visibleItem(id))return
-   if(id==='escape'){finish(true);return}
+   if(id==='escape'){startCar(false);return}
    if(id==='lift'||id==='phone'){
      if(s.alert)return toast('Earl is in a fight. He won’t answer.')
      if(id==='lift'&&s.call==='lift'){
@@ -644,6 +660,12 @@ export async function createGame(end){
    if(id==='loot'){s.loot=true;select(2);toast('12 gauge acquired. Press 3 to equip.')}
    s[id]=true;world[id==='paper'?'receipt':id].visible=false;sfx('click')
  }
+ function startCar(practice){
+   clear();savvy.switchMode(s,false);plastic.reset();zoom=0
+   $('hud').classList.remove('clean')
+   player.grip.visible=false
+   ride.enter(s,practice)
+ }
  function finish(win){
    if(!s.running)return
    s.running=false
@@ -651,13 +673,15 @@ export async function createGame(end){
      muteGrowl()
      const {downed,misses,stage}=s.night
      if(win&&stage!=='drop')throw Error('Nightmare requires a fall')
-     end({night:true,win,preview:!!s.defeat?.preview,time:timeText(s.defeat?.began??s.time),downed,misses,damage:s.damage,paper:s.paper})
+     end({night:true,win,drill:s.night.drill,preview:!!s.defeat?.preview,time:timeText(s.defeat?.began??s.time),downed,misses,damage:s.damage,paper:s.paper})
      return
    }
+   if(s.trip?.practice){end({trip:s.trip});return}
    const fin=s.verdict
-   const score=win?fin.rating*400+(s.paper?500:0)+(s.damage===0?250:0)+(s.stealth?500:0)+Math.max(0,600-Math.floor(s.time)*4):0
+   const bonus=s.trip&&!s.trip.skip?(s.trip.contacts?100:500):0
+   const score=win?bonus+fin.rating*400+(s.paper?500:0)+(s.damage===0?250:0)+(s.stealth?500:0)+Math.max(0,600-Math.floor(s.time)*4):0
    if(s.defeat)defeat.silence()
-   end({win,fin,score,preview:!!s.defeat?.preview,zone:s.impact?.zone,time:timeText(s.defeat?.began??s.time),paper:s.paper,stealth:s.stealth,damage:s.damage})
+   end({win,fin,score,trip:s.trip,bonus,preview:!!s.defeat?.preview,zone:s.impact?.zone,time:timeText(s.defeat?.began??s.time),paper:s.paper,stealth:s.stealth,damage:s.damage})
  }
 
  function camera(dt){
@@ -848,11 +872,18 @@ export async function createGame(end){
    }
    if(s.night)nights.ui(s,project)
    savvy.ui(s,project);ambush.ui(s);claim.ui(s,project)
+   table.hint(s,p,project)
    radar()
  }
  function step(dt){
    if(!s.running)return
+   if(table.active){table.step(Math.min(dt,.1));return}
    dt=Math.min(.067,dt);s.time+=dt
+   if(s.ride){
+     ride.update(s,dt,keys)
+     if(s.running){world.weather(dt,cam);drawWorld()}
+     return
+   }
    if(s.defeat)return playDefeat(dt)
    if(s.finishPulse>0){
       s.finishPulse=Math.max(0,s.finishPulse-dt*1.05)
@@ -914,6 +945,7 @@ export async function createGame(end){
    if(!s.cover)s.brace=Math.max(0,s.brace-dt*6)
    if(s.night?.opening||s.night?.stage==='drop'){s.velocity.set(0,0,0);s.strideSpeed=0}
    else if(s.night?.dodge)nights.dodge.move(s,dt)
+   else if(s.night?.drill){s.velocity.set(0,0,0);s.strideSpeed=0}
    else if(s.ambush)ambush.update(s,dt,s.shooting||keys.has('Space')||keys.has('KeyG'))
    else if(s.bagging){
      const outcome=struggle(s,p,earl,dt)
@@ -1074,5 +1106,5 @@ export async function createGame(end){
    if(preset===2)renderer.render(scene,cam)
    else render(scene,cam,s.time,zoom,s.orbit||s.defeat)
  }
- return {step,reset,press,look,beginDefeat,stopTape:()=>{world.tv.pause();quietBay()},renderMode,preview:showcase(scene,cam,world,player,earl,render,debrisFX,hitLight),pointer,clear,release,stick:(x,y)=>stick=[x,y],get nightMode(){return !!s?.night}}
+ return {step,reset,press,look,beginDefeat,stopTape:()=>{world.tv.pause();quietBay()},renderMode,preview:showcase(scene,cam,world,player,earl,render,debrisFX,hitLight),pointer,clear,release,stick:(x,y)=>stick=[x,y],get seated(){return table.active},get drill(){return !!s?.night?.drill},get practicing(){return !!s?.ride?.practice},get driving(){return !!s?.ride},get nightMode(){return !!s?.night}}
 }

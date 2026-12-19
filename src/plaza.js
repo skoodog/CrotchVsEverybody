@@ -1,3 +1,4 @@
+import {annex} from './backroom.js'
 import {pawnShop} from './pawn.js'
 import {television} from './television.js'
 import {workRadio} from './radio.js'
@@ -393,7 +394,12 @@ export function plaza(scene,tex){
    for(let z of [6,18.53])box(decor,lines,x,.012,z,.077,.019,5.59)
    box(decor,concrete,x+1.65,.101,3.18,1.88,.2,.26)
  }
- for(let [x,z,c,a,on] of [[.67,18.29,0xf3331b,PI,true],[-12.61,6.16,0x314648,.065,false],[-9.3,6.31,0xa6b2c6,3.1,false],[17.37,6.37,0x363736,.04,false],[-16.05,17.57,0x66352b,3.21,false],[14.1,18.9,0x797e78,3.22,false],[-22,-6,0x222832,.14,false],[21,-17.11,0x8c795b,PI,false]]){
+ const rig={active:false},gate=group(scene),edges=group(scene)
+ const sedan=vehicle(scene,tex,.67,18.29,0xea2313,0,true,false,rig)
+ parked(block,.67,18.29,0)
+ shade(sedan,0,0,4.4,7.18,1)
+ shade(sedan,0,0,3.33,5.46,.83)
+ for(let [x,z,c,a,on] of [[-12.61,6.16,0x314648,.065,false],[-9.3,6.31,0xa6b2c6,3.1,false],[17.37,6.37,0x363736,.04,false],[-16.05,17.57,0x66352b,3.21,false],[14.1,18.9,0x797e78,3.22,false],[-22,-6,0x222832,.14,false],[21,-17.11,0x8c795b,PI,false]]){
   car(decor,x,z,c,a,on)
   parked(block,x,z,a,x===17.37||x===-12.61||x===21)
   shade(decor,x,z,4.4,7.18,1)
@@ -420,12 +426,13 @@ export function plaza(scene,tex){
    for(let y of [1.2,2.45])box(decor,trim,x,y,1,.08,.06,44)
    for(let i=-20;i<22;i+=.36)for(let s of [-1,1])segment(decor,trim,V(x,1.2,i),V(x,2.45,i+1.25*s),.009)
  }
+ const door=annex(scene,mall,tex,{wall,solid,brick,metal,concrete})
  const pawn=pawnShop(scene,mall,tex,{solid,wall,block,sign,floor,brick,metal,concrete})
  wall(4.4,-20.59,58.8,.24,concrete,2.2)
  wall(29.29,23,8.6,.315,concrete,.83)
  for(let x of [-15,15])wall(x,23,20,.315,concrete,.83)
- for(let h of [.36,.72])for(let x=-5;x<=5;x+=2)box(decor,trim,x,h,23,2,.098,.18)
- for(let x=-5;x<=5;x+=2)cyl(decor,yellow,x,.45,23,.09,.96)
+ for(let h of [.36,.72])for(let x=-5;x<=5;x+=2)box(gate,trim,x,h,23,2,.098,.18)
+ for(let x=-5;x<=5;x+=2)cyl(gate,yellow,x,.45,23,.09,.96)
  for(let [x,z] of [[-15,-17],[3,-17.3],[31.65,-6.8]]){
    solid(0x365047,x,z,2.82,1.41,1.6,0,'bin')
    box(decor,rubber,x,1.64,z,2.94,.17,1.51)
@@ -450,7 +457,7 @@ export function plaza(scene,tex){
    `)
  }
  for(let i=0;i<4;i++){
-   const horizon=group(scene);horizon.rotation.y=i*PI/2
+   const horizon=group(edges);horizon.rotation.y=i*PI/2
    const face=flat(horizon,far,0,6.65,39,78,14.65,PI)
    const uv=face.geometry.attributes.uv
    for(let j=0;j<4;j++)uv.setX(j,uv.getX(j)*1.57+(i*.33))
@@ -485,8 +492,8 @@ export function plaza(scene,tex){
    cyl(mall,trim,x+.54,5.23,-3,.165,1.36)
    cyl(mall,chrome,x+.54,5.96,-3,.241,.118)
  }
- for(let z of [29,35])box(decor,lines,0,.012,z,88,.022,.15)
- for(let i=-6;i<7;i++)box(decor,yellow,i*7,.01,32,3.45,.02,.13)
+ for(let z of [29,35])box(edges,lines,0,.012,z,88,.022,.15)
+ for(let i=-6;i<7;i++)box(edges,yellow,i*7,.01,32,3.45,.02,.13)
  for(let x of [-17.7,13.7]){
    box(decor,trim,x,3.04,22.15,.39,6.08,.42)
    block(x,22.15,.54,.51,7.7)
@@ -507,7 +514,7 @@ export function plaza(scene,tex){
     neonSign.material.color.setScalar(2.15*dim)
     moving[0].position.x=54-((trafficClock*11.2+22)%116)
     moving[1].position.x=-61+((trafficClock*8.9+46)%121)
-    weather(dt,cam)
+    weather(dt,cam,rig)
  }
- return {pawn,surfaces:[mall,decor],radio,tv,recovery,panes,step:weather.step,weather:animate,obstacles,walls,lift,liftBox,barrel,tankBox,panel,loot,receipt,kit}
+ return {rig,gate,edges,moving,pawn,door,surfaces:[mall,decor],radio,tv,recovery,panes,step:weather.step,weather:animate,obstacles,walls,lift,liftBox,barrel,tankBox,panel,loot,receipt,kit}
 }

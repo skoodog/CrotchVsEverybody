@@ -37,7 +37,7 @@ export function wake(dry=false){
  },430)
 }
 export function music(on){track=on}
-export function toggle(){enabled=!enabled;wake();if(!enabled){hush();muteGrowl()};if(bus)bus.gain.setTargetAtTime(enabled?.43:0,audio.currentTime,.025);return enabled}
+export function toggle(){enabled=!enabled;wake();if(!enabled){hush();muteGrowl();silenceRoom()};if(bus)bus.gain.setTargetAtTime(enabled?.43:0,audio.currentTime,.025);return enabled}
 function note(f,vol,dur,type='sine',delay=0,end=f){
  if(!audio||!enabled)return
  const g=audio.createGain(),n=audio.createOscillator(),t=audio.currentTime+delay
@@ -55,6 +55,21 @@ function puff(freq,volume,duration,delay=0){
 }
 export function sfx(name){
  switch(name){
+  case 'door':puff(520,.63,.22);note(91,.52,.31,'sine',0,29);puff(1850,.18,.14,.054);break
+  case 'knock':
+    for(const t of [0,.157,.392]){puff(327,.32,.127,t);note(119,.4,.103,'sine',t,62)}
+    break
+  case 'shuffle':
+    for(let i=0;i<9;i++){puff(3250+i*78,.105,.071,i*.034);note(420,.041,.048,'triangle',i*.034,167)}
+    break
+  case 'betChip':
+    for(let i=0;i<3;i++){note(1041+i*179,.079,.081,'sine',i*.044,825+i*114);puff(2345,.12,.062,i*.044)}
+    break
+  case 'fold':puff(1753,.093,.19);puff(3797,.063,.161,.068);break
+  case 'cash':
+    for(const [j,f] of [330,415,495,660].entries())note(f,.126,.53,'triangle',j*.096,f*1.002)
+    break
+  case 'scrape':puff(1650,.51,.54);puff(440,.89,.37);note(162,.32,.26,'triangle',0,43);break
   case 'scan':
     note(494,.15,.32,'sine',0,988);note(988,.08,.43,'sine',.058,1174)
     puff(1700,.14,.34);break
@@ -141,9 +156,9 @@ export function muteGrowl(){throat?.stop()}
 let dialogue=null,hitIndex=0
 export function loadTakes(){
  if(!audio)return
- return loadingTakes??=Promise.all(['crotch','earl','smash','gloat','sob','moan','pant','shriek'].map(async key=>{
+ return loadingTakes??=Promise.all((ASSETS.bar?[...Object.keys(ASSETS.crowd),'smash']:['crotch','earl','smash','gloat','sob','moan','pant','shriek']).map(async key=>{
    if(!clips[key]){
-     const raw=atob(ASSETS[key].split(',')[1])
+     const raw=atob((ASSETS.crowd?.[key]||ASSETS[key]).split(',')[1])
      const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
      clips[key]=await audio.decodeAudioData(bytes.buffer)
    }
@@ -213,3 +228,149 @@ export function tune(distance,side,blocked,dialogue,phase){
  return radio?.position(distance,side,blocked,dialogue,phase)
 }
 export function quietBay(){radio?.quiet()}
+
+// Shared mix for the sedan. Two firing harmonics follow load and gear,
+// with band-limited tyre hiss under the rain. Stop all loops on pause.
+let motor
+export function engine(speed,throttle=0,slip=0){
+ if(!audio)return
+ const t=audio.currentTime
+ if(speed==null){
+   if(!motor)return
+   motor.gain.gain.setTargetAtTime(0,t,.024)
+   for(const o of motor.sources)o.stop(t+.14)
+   motor=null
+   return
+ }
+ if(!motor){
+   const gain=audio.createGain(),filter=audio.createBiquadFilter(),spray=audio.createGain()
+   const sources=[audio.createOscillator(),audio.createOscillator(),audio.createBufferSource()]
+   gain.gain.value=0;gain.connect(bus)
+   filter.frequency.value=260;filter.connect(gain)
+   sources[0].type='triangle';sources[1].type='sawtooth'
+   sources[0].connect(filter);sources[1].connect(filter)
+   const road=audio.createBiquadFilter()
+   road.type='bandpass';road.frequency.value=1260;road.Q.value=.51
+   sources[2].buffer=noise;sources[2].loop=true
+   sources[2].connect(road).connect(spray).connect(gain)
+   spray.gain.value=0
+   for(const o of sources)o.start()
+   motor={gain,filter,sources,spray}
+ }
+ const {gain,filter,sources,spray}=motor
+ const pulse=32+throttle*11+speed*5.5-(speed>10?22:0)-(speed>19?26:0)
+ sources[0].frequency.setTargetAtTime(pulse,t,.085)
+ sources[1].frequency.setTargetAtTime(pulse*1.509,t,.072)
+ filter.frequency.setTargetAtTime(165+speed*7+throttle*185,t,.08)
+ spray.gain.setTargetAtTime(speed*.062+slip*1.28,t,.057)
+ gain.gain.setTargetAtTime(.094+throttle*.043+speed*.0018,t,.055)
+}
+
+const activeParty=new Set()
+export function quietParty(){
+ for(const node of activeParty)node.stop()
+ activeParty.clear()
+}
+export function barVoice(key,pan=0,rate=1){
+ quietParty()
+ function take(k,delay,side,gain,pitch){
+   const line=clip(k,0,clips[k]?.duration||1,gain,pitch,delay,side)
+   if(line){
+     activeParty.add(line.node)
+     line.node.onended=()=>activeParty.delete(line.node)
+   }
+ }
+ if(key!=='chant'){
+   take(key,0,pan,1.68,rate)
+   return (clips[key]?.duration||3.7)/rate
+ }
+ // An original seven-beat stand chant, harmonized across the two sides of the bar.
+ for(const [i,word] of ['hey','go','home','corn','boy','go','vols'].entries()){
+   const beat=[0,2,3,4,5,7,8][i]*.385
+   const pitch=2**([3,5,3,0,-2,0,3][i]/12)
+   for(let j=0;j<4;j++)take(word+(j%2?'ZiraM':'MarkM'),beat+.041*j,(j-1.5)*.48,.58,pitch*(.945+j*.034))
+ }
+ for(let i=0;i<10;i++){
+   note(i%2?157:81,.29,.22,'sine',.385*i,41)
+   if(i%2)puff(4200,.39,.144,.385*i)
+ }
+ return 4.25
+}
+export function barBed(cheer,alert){
+ puff(1000,cheer?.64:.14,2.27)
+ if(alert)note(712,.098,1.31,'sine',0,984)
+ else if(cheer){puff(2650,.32,.82);note(1680,.023,.28,'sine',.19,1960)}
+}
+
+let ensemble,setList
+// Four beats of pickup twice, the complete featured track and an instrumental
+// break. Compose at playback sample rate once so pause/resume preserves the bar.
+function liveSet(){
+ if(setList)return setList
+ const song=clips.feature,bridge=clips.band
+ const pickup=Math.round(8*60/108*audio.sampleRate)
+ const length=pickup*3+song.length
+ const set=audio.createBuffer(2,length,audio.sampleRate)
+ const vocals=[]
+ for(let side=0;side<2;side++){
+   const out=set.getChannelData(side),src=song.getChannelData(side%song.numberOfChannels),instrumental=bridge.getChannelData(0)
+   for(let j=0;j<pickup;j++)out[j]=instrumental[j]*.62*Math.min(1,(pickup-j)/2300,j/440)
+   for(let j=0;j<src.length;j++)out[j+pickup]=src[j]*2.46*Math.min(1,(src.length-j)/2000,j/450)
+   for(let j=0;j<pickup*2;j++)out[j+pickup+src.length]=instrumental[j+pickup]*.61*Math.min(1,(pickup*2-j)/2500,j/340)
+   if(side===0){
+     const window=Math.floor(audio.sampleRate/48)
+     for(let i=0;i<src.length;i+=window){
+       let power=0
+       for(let j=i;j<Math.min(i+window,src.length);j+=4)power+=src[j]*src[j]
+       vocals.push(Math.min(1,Math.max(0,(Math.sqrt(power*4/window)-.023)*12)))
+     }
+   }
+ }
+ return setList={set,vocals,offset:pickup/audio.sampleRate,duration:song.duration}
+}
+export function bandClock(t){
+ const offset=setList?.offset??8*60/108,duration=setList?.duration??45.87
+ const clock=ensemble?audio.currentTime-ensemble.start:t
+ const local=(clock%(duration+offset*3))-offset
+ const active=local>=0&&local<duration
+ const beat=active?(local-.192)*104.2/60:clock*108/60
+ const sung=active&&local<43.8&&!(local>10.72&&local<13.42)&&!(local>29.6&&local<32.6)&&!(local>36.2&&local<39.74)
+ return {local,active,beat,voice:sung?(setList?.vocals[Math.floor(local*48)]||0):0}
+}
+const television=new Set()
+export function silenceRoom(){
+ quietParty()
+ for(const n of television)n.stop()
+ television.clear()
+ if(ensemble){ensemble.source.stop();ensemble=null}
+}
+export function bandMix(t,pan,level,muffled){
+ if(!enabled||!audio||!clips.band||!clips.feature)return
+ if(!ensemble){
+   const source=audio.createBufferSource(),gain=audio.createGain(),side=audio.createStereoPanner(),filter=audio.createBiquadFilter()
+   source.buffer=liveSet().set;source.loop=true
+   gain.gain.value=0;source.connect(filter).connect(side).connect(gain).connect(bus)
+   source.start(0,t%source.buffer.duration)
+   ensemble={source,gain,side,filter,start:audio.currentTime-t}
+ }
+ const at=audio.currentTime
+ ensemble.side.pan.setTargetAtTime(pan,at,.14)
+ ensemble.filter.frequency.setTargetAtTime(muffled?670:8700,at,.22)
+ ensemble.gain.gain.setTargetAtTime(level,at,.15)
+}
+export function tvLine(k,vol=1,pan=0,rate=1,delay=0,skip=0){
+ const sound=clip(k,skip,clips[k]?.duration||1,vol,rate,delay,pan)
+ if(!sound)return
+ television.add(sound.node)
+ sound.node.onended=()=>television.delete(sound.node)
+}
+export function crowdReaction(i,ia,tn){
+ tvLine(['ref','catch','field'][i],1.22)
+ const cheers=i===1?ia:tn,boos=i===1?tn:ia
+ for(let j=0;j<cheers;j++)tvLine('yay',.74,i===1?-.51:.51,.82+.116*j,.18*j)
+ for(let j=0;j<boos;j++)tvLine('boo',.63,i===1?.46:-.46,.79+.092*j,.16*j+.29)
+}
+export function lager(){
+ for(let k=0;k<4;k++)note(271+k*48,.19,.29,'sine',.14*k,91)
+ puff(970,.46,.68)
+}

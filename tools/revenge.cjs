@@ -73,6 +73,9 @@ await page.evaluate(()=>{
  const receipt=await page.evaluate(()=>{
    if(!g.s.fall||!Number.isFinite(g.s.fall.face.pos.y))throw Error('Invalid fall')
    walk(3.66,2.04);walk(4.66,10);walk(2.6,17.91);use()
+   if(!g.s.ride)throw Error('Missing chapter getaway')
+   g.press('Enter');g.release('Enter')
+   if(!result.trip.skip||result.bonus!==0)throw Error('Skip changed the score')
    return result?.fin.name
  })
  assert.equal(receipt,'Paper or plastic?')

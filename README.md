@@ -2,6 +2,18 @@
 
 [Play the game](https://crotchvseverybody.vercel.app/) · [Lucky 7 Pawn](https://crotchvseverybody.vercel.app/Pawn.html) · [Nightmare mode](https://crotchvseverybody.vercel.app/Nightmare.html) · [Interactive guide](https://crotchvseverybody.vercel.app/Design.html)
 
+## Fourth & Wrong
+
+[Play Chapter 2](https://crotchvseverybody.vercel.app/Kickoff.html) · [Watch the Palace Players](https://crotchvseverybody.vercel.app/Kickoff.html#band) · [Chapter plan](Chapter-02.md)
+
+Choose **Chapter 2** on the main menu or open **Kickoff.html** directly. At the Corn Palace, five Iowa fans share the room with five Vols, Maggie and a four-piece house act. Use Tab or SM to see the vision cones, routes and hidden items. Press E to interact, T to start a chant, Q to swap gear and V to watch the band. The gold markers are Iowa fans. Leave through the front after all five. Witnesses and gunfire trigger a one-minute police response.
+
+Talk to Maggie at the bar with E and buy a $6 Sunny Hound with another E. Five beers unlock an invitation from Kat and June. F or Focus toggles bullet time after the party. Space skips a cutscene. E returns from the concert view. The mobile buttons work in landscape.
+
+## Behind the seven of spades
+
+The unmarked annex opposite the rear exit at Lucky 7 has an eight-seat hold’em table. Look for the seven of spades. Press E to knock and again to deal. C checks or calls, R raises and F folds. X or Escape leaves the table. Play chips have no cash value. The chapter pauses while you play.
+
 ## Lucky 7 Pawn and ticket 07
 
 Open **Pawn.html** and choose **Lucky 7 Pawn** to start outside the store with an empty claim ticket. You can also walk there during a regular game. Look for the neon GOLD sign beyond Bay 03. Gear, claim progress and damage reset with each run.
@@ -20,6 +32,8 @@ Open **Pawn.html** and choose **Lucky 7 Pawn** to start outside the store with a
 The service lift is a separate option. Use the bell by the yellow stand, wait for the prompt to change and use the switch while Earl is still under the car. Dropping an empty lift uses up that route.
 
 ## Nightmare mode
+
+[Practice the sidestep](https://crotchvseverybody.vercel.app/Play.html#dodge) or choose **Practice sidestep** from Controls. The rooftop drill repeats on a miss. Watch the shrinking white ring. When it reaches gold and **NOW** appears, press A or D once. The result shows your timing and attempt count. Practice has its own ending.
 
 Open **Nightmare.html** and press Enter, or select **Nightmare mode** from **Play.html**. The game and all its music, voices and images are inside Play.html. Keep the shortcuts beside it.
 
@@ -43,7 +57,15 @@ A raised katana or cleaver and a running chainsaw can make Viral Earl circle for
 
 Open **Play.html** in Chrome or Edge with hardware acceleration and WebGL 2 available. The file runs offline and needs no installer or web server. **Design.html** contains the playable chapter's route map, mechanics, score values and a concept for a later chapter.
 
-The level is a fictional plaza outside Nashville. Earl, a mechanic, has charged Crotchcrickets $10,000 for a wiper blade. Eliminate Earl, recover the original invoice if you want the bonus, then return to the driver's side of the red sedan and press E. The car is a mission exit. The plaza is explored on foot.
+The level is a fictional plaza outside Nashville. Earl, a mechanic, has charged Crotchcrickets $10,000 for a wiper blade. Eliminate Earl, recover the original invoice if you want the bonus, then return to the driver's side of the red sedan and press E. The sedan opens the getaway. Press Enter or tap **Skip drive** to go straight to the receipt.
+
+### Getaway
+
+[Drive the time trial](https://crotchvseverybody.vercel.app/Play.html#getaway) or choose **Drive the getaway** from Controls. A selects Music Pike and D selects River Road. After the automatic turn, hold W for gas, steer with A and D and brake with S or Space. The arrow keys work too. On touchscreens, choose a route and use the on-screen pedals and steering buttons.
+
+Pass slower traffic on the left. Move back to the right for oncoming headlights. A clean run adds 500 points to the chapter. Finishing with contact adds 100. Skipping earns no driving bonus. Each road has a separate local best time. The time trial never awards a chapter score.
+
+### On foot
 
 | Control | Action |
 | --- | --- |
@@ -138,7 +160,7 @@ Press **Space** to skip, tap **Skip** on touch screens or use **P** to pause. Op
 
 The default Auto mode adjusts resolution to the frame rate. It can also swap in the lighter character mesh under load. Fidelity uses 261,106 body triangles with fine hair strands. Performance uses 87,055 and retains the original sculpted hair. Both versions use the same animated skeleton. From Pause, cycle Graphics to Fidelity for higher resolution on a fast GPU or Performance to lower the resolution and bypass the HDR finishing passes. Fidelity caps the number of rendered pixels at 3840 × 2160. No 4K frame rate is guaranteed.
 
-Three.js drives the moving camera, articulated models, vehicles, collision geometry and scene lighting. The renderer combines planar road reflections, a rain ripple shader, real-time shadow maps, depth-based contact shadows, light diffusion, film grain and volumetric fire. Buildings across the road use distant photographic scenery. Web Audio mixes the embedded recordings with synthesized effects. The browser may store your local high score and graphics preference.
+Three.js drives the moving camera, articulated models, vehicles, collision geometry and scene lighting. The renderer combines planar road reflections, a rain ripple shader, real-time shadow maps, depth-based contact shadows, light diffusion, film grain and volumetric fire. The on-foot horizon uses photographic scenery. During the drive, the road uses curved street sections, textured buildings, lit marquees, overpasses and moving traffic. Web Audio mixes the embedded recordings with synthesized effects. The browser may store your local high score and graphics preference.
 
 ## Project structure
 
@@ -162,14 +184,14 @@ Three.js drives the moving camera, articulated models, vehicles, collision geome
 - `src/audio.js` contains the synthesizer.
 - `assets` contains original art generated using the built-in Imagegen tool. The full prompt set is in **Art-direction.md**. The title uses the supplied artwork. The playable character comes from the supplied Blender export.
 - Git stores the Blender export as two parts of one lossless gzip archive, `src/T_Pose.glb.gz.001` and `src/T_Pose.glb.gz.002`. The loader automatically reads both parts on a fresh checkout. To open the original in Blender, run `node tools/model.cjs --extract` after installing the dependencies. It recreates `src/T_Pose.glb` without overwriting an existing model. If an extracted copy exists the loader uses it first. The original SHA-256 is `dd6e64d18188b328c0552758f42077a7806980d099048a8ffc7b6bdc202bf10b`. `tools/model.cjs` reads its geometry and maps, and `tools/fit.cjs` prepares both packed meshes and two texture files. `src/hero.js` fits the supplied body to the game's 13 joints and adds cloth motion, eye movement and hair detail. The game's articulated hands replace the static hands at the cuffs.
-- `tools/build.cjs` packages both standalone HTML files, embedding the fonts, artwork, library and license notices.
+- `tools/build.cjs` packages both chapters and the standalone guide, embedding the fonts, artwork, library and license notices.
 - `tools/check.cjs`, `tools/routes.cjs`, `tools/motion.cjs`, `tools/rig.cjs`, `tools/cover.cjs`, `tools/sound.cjs`, `tools/revenge.cjs`, `tools/handling.cjs`, `tools/contact.cjs`, `tools/stunts.cjs`, `tools/visibility.cjs`, `tools/zones.cjs` and `tools/story.cjs` run headless browser checks locally. The route suite uses a test-only, fixed-step version of the simulation. The rig checks cover the supplied mesh, texture resolution, bone weights, wrist fit and animated soles. The cover suite checks a low stance, firing over the bed, an obstructed cab, reloading, a corner peek, a blocked return shot, impact marks and the shotgun grip. The movement suite checks foot clearance, alternating steps, aiming and wrench carry. Traversal checks cover the eight windows in both directions, shoulder switching, camera recovery and how Earl loses sight of the player. The zone suite tests both sides of the body with all three weapons. Handling checks cover the trigger finger, magazine, pump, hull ejection, partial reload and dropped pistol. Contact checks compare simulated joints with the rendered skeleton and repeat the same fall against a wall at two frame rates. The story suite uses the built HTML and sends keyboard and mouse input.
 
 ## Web release
 
-**Play.html** and **Design.html** are self-contained. Keep them side by side so the guide links work. The web package includes an index entry and shortcut pages. Serve it as a static site with the original filename capitalization. The game needs WebGL 2, embedded media playback and inline scripts. No network account, server logic or secret is required. The source archive includes production assets and tests and is intended for development only.
+**Play.html**, **Kickoff.html** and **Design.html** are self-contained. Keep them side by side so the guide links work. The web package includes an index entry and shortcut pages. Serve it as a static site with the original filename capitalization. The game needs WebGL 2, embedded media playback and inline scripts. No network account, server logic or secret is required. The source archive includes production assets and tests and is intended for development only.
 
-The GitHub repository includes the tested HTML pages. Vercel runs `node tools/stage.cjs` to copy exactly 14 pages to `dist`. After changing source or assets, rebuild and test locally and commit the updated Play.html and Design.html together with the source. Keep the deployment ZIP, installed dependencies and test captures out of version control.
+The GitHub repository includes the tested HTML pages. Vercel runs `node tools/stage.cjs` to copy exactly 15 pages to `dist`. After changing source or assets, rebuild and test locally and commit the updated Play.html, Kickoff.html and Design.html together with the source. Keep the deployment ZIP, installed dependencies and test captures out of version control.
 
 ## Build and test
 
@@ -183,11 +205,11 @@ The static GLB has one mesh, two 4096 × 4096 material maps and no armature. Run
 
 ## Capture workflow
 
-The game runs entirely from Play.html. The stills in the design guide are fixed browser captures. The latest comparison uses `src/last-*.jpg` for the earlier build and `src/live-*.jpg` for the current one. The older history uses `src/before-*.jpg`, `src/prior-*.jpg` and `assets/screens`. Run the tests to render new gameplay frames in `temp` before refreshing the selected files and rebuilding the guide.
+Each chapter runs from its own HTML file. The stills in the design guide are fixed browser captures. The latest comparison uses `src/last-*.jpg` for the earlier build and `src/live-*.jpg` for the current one. The older history uses `src/before-*.jpg`, `src/prior-*.jpg` and `assets/screens`. Run the tests to render new gameplay frames in `temp` before refreshing the selected files and rebuilding the guide.
 
 ## Scope
 
-This version includes one playable chapter, one patrolling target, weapon and environmental finishes, a local high score and a restart loop. The supplied Blender character uses procedural animation, custom hand geometry and simulated cloth folds. The character solver approximates body contacts with rounded joints and nearby level geometry with boxes. Hands, clothing and dropped props can still overlap in tight spaces. Large crowds, facial performance capture, driving, destructible buildings and the chapter two concept are outside this release.
+This version includes two playable chapters, a watch party with multiple targets, weapon and environmental finishes, a local high score for Chapter 1 and restart loops. The supplied Blender character uses procedural animation, custom hand geometry and simulated cloth folds. The character solver approximates body contacts with rounded joints and nearby level geometry with boxes. Hands, clothing and dropped props can still overlap in tight spaces. Facial performance capture, free driving outside the two getaway routes and destructible buildings are outside this release.
 
 
 ## Nightmare implementation

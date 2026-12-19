@@ -65,10 +65,10 @@ export function lamp(p,x,y,z,color,intensity,limit){const o=new T.PointLight(col
 export async function textures(){
  let loader=new T.TextureLoader()
  const images={}
- await Promise.all(['drum','ochre','blue','tread','switchplate','roadside','sedan','truck','bay','bulletin','cabinets','stained','desk','bench','shelf','drawers','poster','sky','road','iron','brick','stone','jacket','mechanic','undead','hero','hero-material','guitars','stereo','jewels','peg'].map(async id=>{
+ await Promise.all((ASSETS.bar?['iowa','rivals','hosts','patrol','band','commercial','bottles','history','range','brickyard','road','iron','brick','stone','jacket','hero','hero-material']:['drum','ochre','blue','tread','switchplate','table','honky','cinema','loading','tower','roadside','sedan','truck','bay','bulletin','cabinets','stained','desk','bench','shelf','drawers','poster','sky','road','iron','brick','stone','jacket','mechanic','undead','hero','hero-material','guitars','stereo','jewels','peg']).map(async id=>{
   const t=await loader.loadAsync(ASSETS[id])
   t.colorSpace=id==='hero-material'?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4
-  if(id.startsWith('hero'))t.flipY=false
+  if(id.startsWith('hero')||['iowa','rivals','hosts','patrol','band'].includes(id))t.flipY=false
   if(!['jacket','mechanic','undead'].includes(id))t.wrapS=t.wrapT=T.RepeatWrapping
   images[id]=t
  }))
@@ -112,13 +112,13 @@ export function environment(scene,tex){
     transparent:true,blending:T.AdditiveBlending,depthWrite:false
  }));rain.frustumCulled=false;scene.add(rain)
  const shader={
-   uniforms:{...Reflector.ReflectorShader.uniforms,grit:{value:tex.road},clock:{value:0},steps:{value:Array.from({length:4},()=>new T.Vector4(0,0,-20,0))}},
+   uniforms:{...Reflector.ReflectorShader.uniforms,car:{value:new T.Vector4()},grit:{value:tex.road},clock:{value:0},steps:{value:Array.from({length:4},()=>new T.Vector4(0,0,-20,0))}},
    vertexShader:`uniform mat4 textureMatrix;
     varying vec4 mirror;
     varying vec3 pos;
     void main(){mirror=textureMatrix*vec4(position,1.);pos=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(pos,1.);}`,
    fragmentShader:`uniform sampler2D tDiffuse;uniform sampler2D grit;uniform float clock;
-    uniform vec4 steps[4];
+    uniform vec4 steps[4];uniform vec4 car;
     float hash(vec2 v){
       vec3 q=fract(v.xyx*vec3(.1031,.1030,.0973));
       q+=dot(q,q.yzx+33.33);
@@ -176,7 +176,8 @@ export function environment(scene,tex){
      vec3 base=(.091*t+.056*w)*vec3(.38,.53,.73)*(1.-standing*.79);
      float beams=0.;
      for(int i=0;i<2;i++){
-       vec2 v=vec2(pos.x-.67+(float(i)*2.-1.)*.67,16.-pos.y-pos.z);
+       vec2 delta=pos.xz-car.xy;
+       vec2 v=vec2(dot(delta,vec2(car.w,-car.z))+(float(i)*2.-1.)*.67,dot(delta,car.zw)-2.26);
        float k=smoothstep(.0,.95,v.y)*(1.-smoothstep(1.,11.,v.y));
        beams+=k*exp(-abs(v.x)/(abs(.58+v.y*.15)+.01));
      }
@@ -192,10 +193,13 @@ export function environment(scene,tex){
      #include <colorspace_fragment>
     }`
  }
- const street=new Reflector(new T.PlaneGeometry(160,160),{shader,textureWidth:960,textureHeight:540,clipBias:.002,multisample:0})
+ const street=new Reflector(new T.PlaneGeometry(660,240),{shader,textureWidth:960,textureHeight:540,clipBias:.002,multisample:0})
  street.material.uniforms.grit.value=tex.road;street.rotation.x=-PI/2;scene.add(street)
  let lightning=6,footIndex=0
- const animate=(dt,cam)=>{
+ const animate=(dt,cam,rig)=>{
+   const car=rig.chassis
+   street.material.uniforms.car.value.set(car.position.x,car.position.z,Math.sin(car.rotation.y),Math.cos(car.rotation.y))
+   rain.position.set(rig.active?car.position.x:0,0,rig.active?car.position.z-6:0)
    street.material.uniforms.clock.value+=dt
    sky.position.x=cam.position.x;sky.position.z=cam.position.z
    for(let i=1;i<streaks.length;i+=6){

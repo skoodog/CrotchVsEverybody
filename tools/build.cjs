@@ -13,9 +13,13 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
    const src=path.join(root,'src',key+'.mp3')
    assets[key]=uri('audio/mpeg',fs.readFileSync(src))
  }
- for(const id of ['logo','cover','jacket','mechanic','undead','boarding','pawn','sky','materials','shop','sedan','truck','details','bay','roadside','props']){
+ for(const id of ['logo','cover','jacket','mechanic','undead','boarding','table','town','pawn','sky','materials','shop','sedan','truck','details','bay','roadside','props']){
    const source=sharp(locate(id))
-   if(id==='pawn'){
+   if(id==='town'){
+     for(const [i,k] of ['honky','loading','cinema','tower'].entries()){
+       assets[k]=uri('image/webp',await source.clone().extract({left:6+768*(i%2),top:7+512*Math.floor(i/2),width:756,height:498}).webp({quality:92}).toBuffer())
+     }
+   }else if(id==='pawn'){
      for(const [i,k] of ['guitars','stereo','jewels','peg'].entries()){
        assets[k]=uri('image/webp',await source.clone().extract({left:7+768*(i%2),top:i<2?6:520,width:754,height:490}).webp({quality:92}).toBuffer())
      }
@@ -49,6 +53,22 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
  const output=esbuild.buildSync({entryPoints:[path.join(root,'src/main.js')],nodePaths:[dep],bundle:true,write:false,minify:true,legalComments:'inline',target:'es2020'}).outputFiles[0].text
  const html=read('src/index.html').replace('/*styles*/',()=>css).replace('/*assets*/',()=>JSON.stringify(assets)).replace('/*game*/',()=>output.replace(/<\/script/ig,'<\\/script')).replace('<!--credits-->',()=>'<!--\n'+licenses.join('\n')+'\n-->')
  fs.writeFileSync(path.join(root,'Play.html'),html)
+ // Split the chapters so the plaza never downloads the bar's model or voice library.
+ const bar={bar:true,crowd:{}}
+ for(const id of ['hero','hero-material','model','lightModel','smash','logo','jacket','iron','brick','stone','road'])bar[id]=assets[id]
+ for(const id of ['iowa','rivals','hosts','patrol','band','commercial','kickoff'])bar[id==='kickoff'?'cover':id]=uri('image/webp',await sharp(locate(id)).webp({quality:96}).toBuffer())
+ for(const [i,k] of ['bottles','history','range','brickyard'].entries()){
+   bar[k]=uri('image/webp',await sharp(locate('taproom')).extract({left:768*(i%2)+4,top:i<2?4:516,width:760,height:504}).webp({quality:93}).toBuffer())
+ }
+ bar.party=fs.readFileSync(path.join(root,'assets','party.glb')).toString('base64')
+ for(const filename of fs.readdirSync(path.join(root,'assets','bar')).filter(k=>k.endsWith('.mp3'))){
+   bar.crowd[filename.slice(0,-4)]=uri('audio/mpeg',fs.readFileSync(path.join(root,'assets','bar',filename)))
+ }
+ bar.replays=[0,1,2].map(i=>uri('video/mp4',fs.readFileSync(path.join(root,'assets','replay'+i+'.mp4'))))
+ const chapter=html.replace(JSON.stringify(assets),()=>JSON.stringify(bar))
+ if(chapter===html)throw Error('Missing chapter data')
+ fs.writeFileSync(path.join(root,'Kickoff.html'),chapter)
+ console.log('Built Kickoff.html',Math.round(chapter.length/1024)+' KiB')
  const gallery={}
  for(const key of ['run','orbit','truck','office','lift','drum','low','stumble']){
    const filename=[path.join(root,'assets','screens',key+'.jpg'),path.join(base,'temp',key+'-photo.jpg')].find(p=>fs.existsSync(p))

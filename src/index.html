@@ -23,6 +23,9 @@
 <canvas id="world"></canvas>
 <div id="shade"></div>
 <div id="hud" hidden>
+  <div id="listenBand" hidden><small></small><strong>The Palace Players</strong><button id="leaveBand"><kbd>E</kbd> Back to the bar</button></div>
+  <div id="rounds" hidden></div><strong id="cutTitle" hidden></strong>
+  <div id="dispatch" hidden role="timer"><span></span><strong></strong></div>
   <div id="scanFilm"></div>
   <div id="scope" hidden><strong>SAVVY MODE</strong><span id="readout"></span></div>
   <div id="scanTag" hidden></div><div id="pawnPin" hidden></div>
@@ -62,6 +65,41 @@
   <div id="radar"><canvas id="map" width="392" height="392"></canvas><div id="health"><b>+</b><div><i></i></div></div></div>
   <div id="gear"><div id="ammo"></div><span id="weapon"></span><div id="weapons"></div></div>
   <div id="feedback"></div><div id="hints"></div>
+  <div id="backHint" hidden>♠ &nbsp; Seven of spades</div>
+  <section id="felt" aria-label="Texas Golden poker room" hidden>
+    <div id="tableTop"><strong>♠ &nbsp; Texas Golden</strong><span id="tableStatus"></span></div>
+    <button data-table="KeyX" id="tableLeave"><kbd>X</kbd> Leave table</button>
+    <div id="players"></div>
+    <div id="pot"></div>
+    <div id="boardCards" aria-label="Community cards"></div>
+    <div id="playerCards"><b id="yourChips"></b><div id="pocket"></div><span id="rankName"></span></div>
+    <div id="decision">
+      <strong id="betMessage" role="status"></strong>
+      <div id="betNote"></div>
+      <button id="tableDeal" data-table="KeyE"><kbd>E</kbd> <span>Deal me in</span></button>
+      <div id="bets">
+        <button id="foldBet" data-table="KeyF"><kbd>F</kbd> Fold</button>
+        <button id="callBet" data-table="KeyC"><kbd>C</kbd> <span>Call</span></button>
+        <button id="raiseBet" data-table="KeyR"><kbd>R</kbd> <span>Raise</span></button>
+      </div>
+      <button id="foldHint" data-table="KeyE" hidden><kbd>E</kbd> Fast forward</button>
+    </div>
+  </section>
+  <section id="driveHud">
+    <div id="driveFork">
+      <small>GETAWAY &nbsp; / &nbsp; CHOOSE YOUR EXIT</small>
+      <div><button data-drive="KeyA"><kbd>A</kbd> ‹ Music Pike</button><button data-drive="KeyD">River Road › <kbd>D</kbd></button></div>
+    </div>
+    <div id="driveNav"><small>GETAWAY &nbsp; / &nbsp; COUNTY LINE</small><strong id="driveRoad"></strong><span id="driveDist"></span><i><b id="driveBar"></b></i></div>
+    <div id="driveReadout"><span id="driveGear"></span><strong id="driveSpeed"></strong> MPH <div id="driveTime"></div></div>
+    <div id="driveControls">
+      <span><kbd>W</kbd> Gas &nbsp; <kbd>A</kbd> <kbd>D</kbd> Steer &nbsp; <kbd>S</kbd> Brake</span>
+      <div><button data-drive="KeyA" aria-label="Steer left">‹</button><button data-drive="KeyD" aria-label="Steer right">›</button></div>
+      <div><button data-drive="KeyS">Brake</button><button data-drive="KeyW">Gas</button></div>
+    </div>
+    <b id="driveCue" hidden></b>
+    <button id="driveSkip" data-drive="Enter"><kbd>Enter</kbd> Skip drive</button>
+  </section>
   <button id="pause" aria-label="Pause"><svg><use href="#pauseIcon"/></svg></button>
   <div id="touch"><button id="sm" aria-pressed="false" aria-label="Savvy mode">SM</button><div id="stick"><i></i></div><button id="taunt">TAUNT</button><button id="brace" hidden>COVER</button><button id="action">USE</button><button id="swap">SWAP</button><button id="fire">FIRE</button><button id="aim">AIM</button></div>
 </div>

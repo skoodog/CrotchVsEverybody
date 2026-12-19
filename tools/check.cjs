@@ -201,6 +201,8 @@ async function main(){
    if(!(await page.locator('#take').innerText()).startsWith('09'))throw Error('Character shortcut failed')
  }
  await require('./checkoutStory.cjs')(page)
+ await require('./practice.cjs')(page)
+ await require('./concert.cjs')(page)
  console.log('Offline test with network disabled',errors.length,'errors')
  if(errors.length)throw Error(errors.join(' / '))
  }finally{await browser.close()}

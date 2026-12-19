@@ -2,7 +2,7 @@
 // No browsing of the source tree and no connection to a hosting provider.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
-const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html"]
+const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html","Kickoff.html"]
 const root=path.resolve(__dirname,'..')
 process.env.TEMP=process.env.TMP=path.join(root,'temp')
 const server=http.createServer((req,res)=>{
@@ -43,10 +43,19 @@ async function check(){
    await page.waitForFunction(()=>document.getElementById('task').textContent.includes('Gold window'))
    await page.keyboard.press('p')
    console.log('Web entry, first play, ticket and scan verified')
-   for(const name of files.slice(3)){
+   await page.goto(base+'Play.html')
+   await page.getByRole('button',{name:/Chapter 2/i}).click()
+   await page.waitForURL(base+'Kickoff.html')
+   await page.getByRole('button',{name:/mission brief/i}).click()
+   await page.getByRole('button',{name:/start chapter/i}).click()
+   await page.waitForSelector('#hud.watchParty:not([hidden])',{timeout:30000})
+   await page.keyboard.press('Tab');await page.waitForSelector('#hud.savvy')
+   await page.keyboard.press('p')
+   console.log('Chapter link, brief, start, scan and pause verified')
+   for(const name of files.slice(3,-1)){
      const dest=fs.readFileSync(path.resolve(root,name),'utf8').match(/location\.replace\('([^']+)'\)/)[1]
      assert(files.includes(dest.split('#')[0]))
-     await page.goto(base+name)
+     await page.goto(base+name,{waitUntil:'commit'})
      await page.waitForURL(base+dest)
      if(dest.startsWith('Design'))await page.waitForSelector('#gallery button')
      else if(['#pawn','#lastlaugh','#feeding','#nightmare'].includes(new URL(page.url()).hash)){

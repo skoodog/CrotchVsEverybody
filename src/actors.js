@@ -227,7 +227,7 @@ export function actor(scene,texture,boss=false,wear=null,model=null){
  let previousReload=0,magAge=0
  discarded.visible=false
  const flash=halo(grip,0,.11,-.24,0xff9d42,.61,.43),jet=discharge(grip)
- function pose({dt=0,service=0,guard=0,tool=null,viral=null,grab=null,speech=null,gloat=null,cower=0,cover=null,brace=0,drawn=false,fall=null,empty=false,pump=0,rest=0,vault=null,scanning=0,lean=0,bank=0,load=0,flinch=0,portrait=0,strikePoint=null,phase=0,speed=0,time=0,duck=false,aim=false,pitch=0,kick=0,equip=0,dead=0,method=0,back=1,strafe=0,reload=0,impact=null,limp=0,badArm=0,strike=''}){
+ function pose({dt=0,enter=null,service=0,guard=0,tool=null,viral=null,grab=null,speech=null,gloat=null,cower=0,cover=null,brace=0,drawn=false,fall=null,empty=false,pump=0,rest=0,vault=null,scanning=0,lean=0,bank=0,load=0,flinch=0,portrait=0,strikePoint=null,phase=0,speed=0,time=0,duck=false,aim=false,pitch=0,kick=0,equip=0,dead=0,method=0,back=1,strafe=0,reload=0,impact=null,limp=0,badArm=0,strike=''}){
    fabric.userData.clock.value=time
    fabric.userData.wetness.value=boss?.15:clamp(.64+root.position.z*.17,.31,1)
    const lowLook=reload?Math.sin(PI*reload/(equip===2?1.77:1.12)):0
@@ -432,6 +432,19 @@ export function actor(scene,texture,boss=false,wear=null,model=null){
    bracePose(root,upper,limbs,grip,cover,brace,equip,reload,pump)
    if(talk>0)tauntHand(limbs[0],gesture.pose,gesture.beat,talk)
    performanceHands(upper,limbs,head,boss,grab,cower,react,time)
+   if(enter){
+     upper.rotation.x-=enter.reach*.31
+     upper.rotation.y+=enter.reach*.23
+     for(const {s,shoulder,forearm,thigh,calf} of limbs){
+       const reach=s<0?enter.reach:enter.seat
+       shoulder.rotation.x+=(1.14-shoulder.rotation.x)*reach
+       shoulder.rotation.z+=(.18*s-shoulder.rotation.z)*reach
+       forearm.rotation.x+=(.34-forearm.rotation.x)*reach
+       const knee=s>0?enter.seat:enter.tuck
+       thigh.rotation.x+=(1.37-thigh.rotation.x)*knee
+       calf.rotation.x+=(-1.29-calf.rotation.x)*knee
+     }
+   }
    if(viral)viralMotion(viral,body,upper,head,limbs,time)
    if(fall)fall.solve(dt)
    if(vault)vaultPose(vault,root,body,upper,limbs)
@@ -470,7 +483,7 @@ export function actor(scene,texture,boss=false,wear=null,model=null){
      limb.fingers.pose(dt,curl,index,spread,pointing)
    }
    for(const flex of bend)flex()
-   guns.forEach((g,i)=>g.visible=i===equip&&!vault&&!dead&&(aim||drawn||!boss))
+   guns.forEach((g,i)=>g.visible=!enter&&i===equip&&!vault&&!dead&&(aim||drawn||!boss))
    if(dead)grip.rotation.set(-1.62,0,0)
    const cycle=1-reload/1.12
    if(equip!==1&&equip!==3)guns[equip].userData.animate(kick,reload,empty,pump)

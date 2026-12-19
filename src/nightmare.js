@@ -22,6 +22,7 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
  function reset(s,enabled){
    deck.visible=!!enabled;skin.value=0
    $('hud').classList.toggle('night',!!enabled)
+   $('hud').classList.toggle('drill',enabled==='drill')
    $('hud').classList.remove('turning','plunge')
    board.hidden=hint.hidden=$('roofPin').hidden=true
    if(!enabled)return
@@ -32,7 +33,21 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    $('hud').classList.add('turning')
    $('hints').innerHTML='<span><kbd>SHIFT</kbd> SPRINT</span><span><kbd>RMB</kbd> HEAD AIM</span><span><kbd>A D</kbd> SIDESTEP</span>'
    s.zone='';$('location').style.opacity=0
-   sfx('wakeDead')
+   if(enabled==='drill'){
+     s.night.drill={attempt:0}
+     $('hud').classList.remove('turning')
+     readyDrill(s)
+   }else sfx('wakeDead')
+ }
+ // Practice uses the campaign's actual ledge, launch path and timing window.
+ function readyDrill(s){
+   const n=s.night
+   n.drill.attempt++
+   skin.value=1;n.opening=false;n.remaining=0
+   s.health=100;s.damage=0;s.hurt=0;s.yaw=PI;s.pitch=.105
+   p.copy(bait);e.copy(bait);e.z+=6.15
+   s.direction=earl.root.rotation.y=0
+   stage(s,'hunt')
  }
  function stage(s,next){
    const n=s.night
@@ -179,6 +194,14 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
  function advance(s,dt){
    const n=s.night,step=n.stage
    n.age+=dt
+   if(n.drill){
+     if(step==='hunt'&&n.age<1.3)return 0
+     if(step==='land'){
+       if(n.age>.84)readyDrill(s)
+       return 0
+     }
+     if(step==='pounce')n.drill.last=n.dodge?.result||'late'
+   }
    if(step==='drop'){
      const t=n.age
      e.copy(n.origin).addScaledVector(n.lock,n.rush*t)
@@ -278,6 +301,11 @@ export function nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unob
    $('task').textContent=place===0?'Reach the west ramp':place===1?'Climb to the roof':close?'Dodge at the edge':'Reach the open edge'
    $('extra').textContent=place===2?close?'Hit A or D when the ring reaches gold.':'Follow the lights or try another ledge.':'Headshot buys 15 seconds'
    if(n.stage==='circle')$('extra').textContent='He’s circling. Face him to keep him back.'
+   if(n.drill){
+     $('state').textContent='SIDESTEP  /  TRY '+n.drill.attempt
+     $('task').textContent=n.stage==='land'?(n.drill.last==='early'?'Too early':'Too late'):n.stage==='hunt'?'Watch the white ring':'Dodge at the edge'
+     $('extra').textContent=n.stage==='land'?'Resetting the charge…':'Press A or D once on gold'
+   }
    const to=place===0?foot:bait
    pin.hidden=off||rush||distance(p,to)<1.48
    if(!pin.hidden){

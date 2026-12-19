@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const crypto=require('node:crypto')
-const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html"]
+const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html","Kickoff.html"]
 const base=new URL(process.argv[2])
 assert(base.protocol==='https:'&&base.hostname.startsWith('crotchvseverybody')&&base.hostname.endsWith('.vercel.app')&&base.pathname==='/')
 const digest=b=>crypto.createHash('sha256').update(b).digest('hex')
@@ -47,7 +47,9 @@ process.env.TEMP=process.env.TMP=temp
    assert.equal(await page.locator('#gallery button').count(),51)
    await page.getByRole('button',{name:'Ticket 07',exact:true}).first().click()
    assert.match(await page.locator('#route').innerText(),/claim/i)
+   await require('./concert.cjs')(page,new URL('Kickoff.html',base).href)
+   await require('./practice.cjs')(page,new URL('Play.html',base).href)
    assert.deepEqual(errors,[])
-   console.log('Verified 14 web files and the live guide, zero browser errors')
+   console.log('Verified 15 web files and the live guide, zero browser errors')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
