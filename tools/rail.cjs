@@ -11,7 +11,7 @@ globalThis.ASSETS={seven:require('../tools/pack-mesh.cjs')(require('fs').readFil
    const chair=new T.Group()
    const animate=seatedGuest(chair,tex,i)
    const contact={}
-   for(const cue of ['idle','siren','hair','poke','fold'])for(let j=0;j<180;j++){
+   for(const cue of ['idle','siren','hair','poke','businessCard','fold'])for(let j=0;j<180;j++){
      const u=j/179
      animate(13*u,Math.max(0,Math.sin(PI*u*7)),true,{folded:cue==='fold'},{seat:i,cue,progress:u},1)
      chair.updateMatrixWorld(true)

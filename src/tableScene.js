@@ -116,6 +116,13 @@ function guest(scene,material,idx){
      head.rotation.z+=.139*sin(PI*beat.progress)
      chest.rotation.z+=.049*sin(time*6)
    }
+   if(idx===3&&scene==='pivot'){
+     // Check the room, glance down at the felt, then deliver the deflection.
+     const u=beat.progress
+     head.rotation.y+=.24*sin(2*PI*u)
+     head.rotation.x+=.19*sin(PI*u)
+     chest.rotation.z-=.056*sin(PI*u)
+   }
    if(idx===6){
      if(speaking){
        const lean=sin(PI*beat.progress)

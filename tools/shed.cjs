@@ -56,13 +56,17 @@ const url=process.argv[2]||pathToFileURL(path.resolve('Play.html')).href
        await tick(i===0?20:38)
        await shot('seat'+i)
        assert((await page.innerText('#shotLabel')).includes('0'+(i+1)))
+       if(i===6){
+         assert.match(await page.innerText('#shotLine'),/Only solicits business/)
+         assert.match(await page.innerText('#doorQuote'),/If you're hurt on the job, he's your Sugarbear!/)
+       }
      }
      await tick(25);await shot('chair');await tick(10);await shot('sat')
      await tick(14);await shot('crane');await tick(17)
      const voices=await page.evaluate(()=>speech)
      assert.deepEqual(voices.map(([q])=>q),require('../src/doorLines.json').map(([,q])=>'“'+q+'”'))
      assert(voices.every(([,rate,duration])=>rate===1&&duration<3.12))
-     console.log('Verified 42 audio files and 8 pan cues with natural pitch')
+     console.log('Verified',decoded.length,'audio files and 8 pan cues with natural pitch')
    }else{await tick(28);await key('e');await tick(3)}
    assert(await page.isHidden('#doorQuote'))
    await shot('deal')
@@ -72,9 +76,39 @@ const url=process.argv[2]||pathToFileURL(path.resolve('Play.html')).href
    assert.match(await page.innerText('#callBet'),/\$20/)
    await key('2')
    assert.match(await page.innerText('#raiseBet'),/\$70/)
-   await tick(34);await shot('prank');await tick(22);await shot('siren');await tick(24);await shot('alert')
+   await tick(34);await shot('prank');await tick(25);await shot('siren');await tick(30);await shot('alert')
    await page.setViewportSize({width:390,height:844});await page.waitForTimeout(240);await tick(4);await shot('portrait')
    await page.setViewportSize({width:1152,height:648});await page.waitForTimeout(240);await tick(4)
+   if(process.env.PITCH){
+     // Stay on Crotch's first decision until the entire exchange plays.
+     const scenes=require('../src/tableTalk.json')
+     for(const n of [11,6]){
+       for(const [i,[seat,line]] of scenes[n].entries()){
+         const silence=await page.evaluate(line=>{
+           const chat=document.querySelector('#tableChat')
+           let quiet=0
+           for(let j=0;j<1500;j++){
+             tick(1)
+             if(chat.hidden){quiet++;continue}
+             if(chat.lastElementChild.textContent===line){
+               if(!chat.firstElementChild.textContent.includes('Parody'))throw Error('Attribution missing')
+               return quiet*.09
+             }
+             quiet=0
+           }
+           return -1
+         },line)
+         assert(silence>=(i?1.35:11.9),'Short gap or missing line '+line+' · '+silence)
+         console.log('Table talk',seat,silence.toFixed(2),line)
+         if(n===11&&i===3){await tick(12);await shot('pivot')}
+       }
+     }
+     await tick(28);await shot('pitch')
+     await tick(18);await shot('business-card')
+     await tick(25)
+     assert(await page.isHidden('#tableChat'))
+     assert.match(await page.innerText('#callBet'),/\$20/)
+   }
    await key('a')
    // Force all opponents to call this one all-in, using the normal input and the real deck.
    await page.evaluate(()=>{Math.random=()=>.014})

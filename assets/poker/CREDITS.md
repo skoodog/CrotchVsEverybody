@@ -8,3 +8,5 @@ The first four voices in the opening pan are short archival excerpts from the su
 4. Alexandria Ocasio-Cortez, [CNN via 48 News](https://www.youtube.com/watch?v=4IBgRLp4qrg), about 0:09.
 
 All dialogue during the hands and the other four entrances are original fictional performances generated with Runway. The first clip of each individual reel is the entrance. All subsequent lines are performed. The game synthesizes the ambulance siren separately.
+
+The After Hours reel includes fictional policy questions, evasions and jokes written for this poker game. All voices in that reel are original performances. No character’s answer or refusal to answer should be taken as a statement of a real person’s views.

@@ -86,12 +86,15 @@ const lineup=[
  ['Alexandria Ocasio-Cortez','The fiery congresswoman from New York. One hair flip, one “um” and the question disappears.','Yields the balance of her time.'],
  ['Tim Acree','Northern California royalty. Knows Humboldt weed, Saltillo tile and when to say absolutely nothing.','Takes a long, philosophical moment.'],
  ['Mark Bowman','Baseball analyst. Would sooner spend ninety more minutes and half a liter of oil in a tanning bed than fold.','Asks for a replay. The call stands.'],
- ['Sugarbear O’Hara','L.A.’s dirtiest lawyer. No case too tough, no ambulance too far.','Hears a more promising case outside.']
+ ['Sugarbear O’Hara','L.A. injury lawyer. Only solicits business. Never pleasure.','Leaves his card. Takes the next ambulance call.']
 ]
 const cash=n=>'$'+n.toLocaleString('en-US')
 const shots=[['open',2.29],['pan',.98,-1],...lineup.map((_,i)=>['pan',3.36,i]),['sit',3.95]]
 function chatter(){
  const el=$('tableChat')
+ // Sequence numbers are also the IDs on the recorded takes. Alternate
+ // topical exchanges with the original table stories without renaming audio.
+ const rotation=[0,11,6,12,1,18,2,13,8,14,3,15,4,16,9,17,5,10,7]
  let wait,scene,line,beat,next,span
  function stop(){
    quietParty();el.hidden=true;beat=null;scene=-1;line=0;wait=3.2
@@ -104,16 +107,24 @@ function chatter(){
    wait-=dt
    if(beat)beat.progress=Math.min(1,1-wait/span)
    if(wait>0)return beat
-   if(scene!==-1&&line===quips[scene].length){stop();wait=6+Math.random()*7;return}
+   if(beat){
+     // During a pause the speaker stops gesturing and the insert clears.
+     const phone=beat.cue==='siren'||quips[scene][line]?.[2]==='siren'
+     beat=null;el.hidden=true
+     if(line===quips[scene].length){
+       stop();wait=12+Math.random()*8
+     }else wait=phone ? .5 : 1.45+Math.random()*.95
+     return
+   }
    if(scene===-1){
-     for(let j=0;j<quips.length;j++){
-       const n=next;next=(next+1)%quips.length
+     for(let j=0;j<rotation.length;j++){
+       const n=rotation[next];next=(next+1)%rotation.length
        if(ready(n)){scene=n;break}
      }
      if(scene===-1){wait=9;return}
    }
    const [seat,text,cue]=quips[scene][line]
-   span=cue==='siren'?2.05:barVoice('felt'+scene+'_'+line,positions[seat].x*.51)+.33
+   span=cue==='siren'?2.05:barVoice('felt'+scene+'_'+line,positions[seat].x*.51)+.18
    if(cue==='siren')tableSound(cue)
    wait=span;line++;beat={seat,cue,progress:0}
    el.hidden=false;el.firstElementChild.textContent=(seat===hero?'Crotch':seats[seat])+(text?'  ·  Parody':'')

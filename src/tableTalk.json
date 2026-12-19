@@ -5,9 +5,17 @@
  [[2,"Alexandria, I hired a human. Would you have dinner with me?"],[3,"That's your diversity program?"],[2,"Yes. I let him pick the temperature."]],
  [[4,"Alexandria, my grow house has full spectrum lighting."],[3,"Tim, is that your idea of inclusion?"],[4,"That, and a table for two on my Saltillo patio."]],
  [[5,"Congresswoman, my tanning salon welcomes every shade."],[3,"Then why do you keep asking for mahogany?"],[5,"So I match your dining room table."]],
- [[6,"Alexandria, my firm represents absolutely everybody."],[3,"Even the guy who hit your car?"],[6,"Especially him. Dinner Friday?"]],
+ [[6,"Congresswoman, I fight for working people."],[3,"Even the guy who hit your car?"],[6,"Especially him! He was on the clock. I signed him before the airbag deflated!","businessCard"]],
  [[7,"So, are you raising or not?"],[3,"Um. What we need is a conversation about what it means to raise.","hair"],[7,"I'll put that down as a check."]],
  [[4,"Paul, how waterproof is that watch?"],[1,"Survived two divorces and a lake. Why?","watch"],[4,"Your hand's been in my beer for a minute."]],
  [[5,"I can stay here another ninety minutes."],[2,"Your tanning bed called. It misses the oil."],[5,"Half a liter says you're bluffing."]],
- [[7,"Any of you know a good mechanic?"],[6,"No. But I know a very promising plaintiff."]]
+ [[7,"Any of you know a good mechanic?"],[6,"No. But I know a very promising plaintiff."]],
+ [[7,"Congresswoman, do you support a permanent ceasefire in Gaza?"],[3,"Um. I want to give that question the time it deserves.","hair"],[7,"We got all night."],[3,"In that case, I yield the balance of my time.","pivot"]],
+ [[0,"If my data center doubles your electric bill, who should pay?"],[3,"You."],[0,"That one you can answer?"]],
+ [[2,"Would you cap rent increases?"],[3,"Absolutely. Wait. Is that your building?","hair"],[2,"It was a yes or no question. Now it's a negotiation."]],
+ [[6,"Medicare for All. Are you in?"],[3,"Are you asking as a voter?"],[6,"As counsel. My client got carpal tunnel appealing a denial.","businessCard"]],
+ [[1,"Back to Gaza. Would you vote to suspend arms shipments to Israel?","watch"],[3,"Paul, what time is it?","hair"],[1,"Time you answered the goddamn question.","watch"],[3,"I'd like the record to show Paul has a very nice watch.","pivot"]],
+ [[5,"Should taxpayers pay for a new ballpark?"],[3,"We need to hear from the fans."],[5,"I did. I can't say it on the air."]],
+ [[4,"Legalize weed nationwide. Yes or no?"],[3,"Tim, that's a joint decision.","pivot"],[4,"Sweet. I brought the subcommittee."]],
+ [[7,"Ten grand for a fuse. You think I got a case?"],[6,"Did you sprain anything opening that bill?"],[7,"Just my middle finger."]]
 ]

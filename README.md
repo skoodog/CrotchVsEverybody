@@ -26,6 +26,8 @@ Press **E** to deal. Eight players get $10,000 each in play chips, with $10 and 
 
 **X** or **Escape** leaves the table, folding when possible. Your remaining stack stays at the table while the chapter resumes. No rebuys. Bust and the shed disappears for the rest of the run. Win all $80,000 and you can cash out. Chips have no real-world value.
 
+The table has 19 exchanges with 60 spoken lines. The game waits for each reply to finish and clears its caption, then leaves about two seconds before the next speaker and 12 to 20 seconds between conversations. The phone prank has its own timing. The table skips conversations involving anyone who has busted. All policy questions and answers are fictional parody. Only the first four introductions use archival clips.
+
 The seven guest models are in [Seven-of-Spades.blend](assets/Seven-of-Spades.blend). To regenerate the runtime meshes, run Blender in background mode with `--python tools/cast.py -- --poker`. The final MP3 cuts ship in `assets/poker`. With FFmpeg on PATH, run `node tools/poker-voices.cjs` to assemble listening reels in `temp/Seven-of-Spades-Voices`. The optional `--cut` flag requires the original, local editing recordings. The old Windows SAPI command writes only to `temp/voices/sapi`. The two body sheets provide clothing and skin. The seated atlas and Sugarbear’s new portrait provide the facial textures. The guests in the pan and dialogue inserts use separate animated portrait meshes.
 
 ## Lucky 7 Pawn and ticket 07

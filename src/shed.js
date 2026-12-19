@@ -37,6 +37,31 @@ function baize(){
  })
 }
 
+// A gold-edged law office card, distinct from the red backs of the deck.
+function referral(scene){
+ const map=paint(512,276,c=>{
+   c.fillStyle='#fce7b0';c.fillRect(0,0,512,276)
+   c.fillStyle='#122338';c.fillRect(9,9,494,258)
+   c.textAlign='center';c.fillStyle='#e6b963';c.font='34px Georgia'
+   c.fillText('—   ⚖   —',256,62)
+   c.fillStyle='#fff1c9';c.font='95px Display'
+   c.fillText('SUGARBEAR',256,162,460)
+   c.fillStyle='#e6b963';c.font='48px Strong'
+   c.fillText('I N J U R Y   L A W',256,229)
+ })
+ const card=flat(scene,lit(0xffffff,{map,transparent:true,depthWrite:false}),0,0,0,.336,.181)
+ return beat=>{
+   card.visible=beat?.cue==='businessCard'
+   if(!card.visible)return
+   const u=beat.progress
+   // Flick it from seat seven into the open felt between the pot and the right rail.
+   const slide=1-(1-smooth(u,.38,.60))**2
+   card.position.set(1.09-.47*slide,.862+.14*sin(PI*slide),1.07-1.8*slide)
+   card.rotation.set(-PI/2+.22*sin(PI*slide),0,.95-1.08*slide)
+   card.material.opacity=smooth(u,.35,.39)*(1-smooth(u,.91,.99))
+ }
+}
+
 export function shedScene(renderer,tex,screen,people){
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(48,1,.032,49)
  const timber=mat(0x754631,{map:tex.stone}),oak=mat(0x51301e,{map:tex.stone})
@@ -89,6 +114,7 @@ export function shedScene(renderer,tex,screen,people){
  const chipColors=[mat(0xaa2d1c),mat(0x152531),mat(0x207860)]
  const chips=[],backs=[],portraits=[],chairs=[],arms=[]
  const faceMaterial=lit(0xffffff,{map:screen})
+ const pitch=referral(scene)
 
  for(const [i,{x,z,a}] of positions.entries()){
    const chair=group(scene,x*2.03,0,z*2.03)
@@ -129,6 +155,7 @@ export function shedScene(renderer,tex,screen,people){
  player.grip.visible=false
  function render(dt,t,h,pulse,mode,time,beat){
    const aspect=innerWidth/innerHeight
+   pitch(beat)
    const opening=mode==='open',exit=mode==='exit',seating=mode==='sit'
    const rise=exit?smooth(time,.61,1.65):0
    const sit=opening?0:exit?1-rise:seating?smooth(time,.73,1.82):1
@@ -214,13 +241,16 @@ function seatedGuest(chair,tex,i){
    body.rotation.set(.052+.024*sin(t*2)+pulse*.085+slump,.095*cos(t*.9),.04*sin(t))
    let focus=.18*sin(t*1.2)
    if(i===0)focus+=.64*Math.max(0,cos(t*1.53))
+   if(chat&&beat.cue==='pivot')focus+=.47*sin(2*PI*beat.progress)
    if(i===6&&['siren','alert'].includes(beat?.cue))focus=sin(8*t)*1.26
    head.rotation.set(.14+.13*sin(t*1.6)+.45*check-(chat?.15:0)-.33*(1-crane),focus,.09*cos(t*1.6))
    for(const {arm,fore,sign} of arms){
      const tuck=chat&&beat.cue==='hair'&&sign>0?sin(beat.progress*PI):0
      const poke=chat&&beat.cue==='poke'&&sign>0?sin(beat.progress*PI):0
-     arm.rotation.set(-body.rotation.x-(i===3?1.43:1.315)-.081*pulse-.31*tuck-.038*cos(t*2+sign),0,sign*(.23-PI/2+.94*poke),'XZY')
-     fore.rotation.set(0,-sign*(.59+.09*pulse+.37*check+1.02*tuck),sign*(-.78-.14*pulse+.07*sin(3*t)))
+     const flick=chat&&beat.cue==='businessCard'&&sign>0?
+       smooth(beat.progress,.31,.38)*(1-smooth(beat.progress,.39,.53)):0
+     arm.rotation.set(-body.rotation.x-(i===3?1.43:1.315)-.081*pulse-.31*tuck-.038*cos(t*2+sign),0,sign*(.23-PI/2+.94*poke+.25*flick),'XZY')
+     fore.rotation.set(0,-sign*(.59+.09*pulse+.37*check+1.02*tuck-.21*flick),sign*(-.78-.14*pulse+.07*sin(3*t)))
    }
  }
 }
