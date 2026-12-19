@@ -25,7 +25,7 @@
 | Watch party | Pass | Completed a clean 5/5 run through the rooms and front exit, including one freezer stash. Separate scenarios checked witnesses, gunfire, the bartender’s call, a 60-second countdown, five officers with sight of the player, defeat and reset. |
 | Savvy Mode and optional scenes | Pass | Vision rays, predicted routes, $30 tab, five purchases, reticle drift, invitation, cutscenes, return from the women’s room and focus toggle. |
 | TV and band | Pass | Reviewed three highlights and three Sunny Hound ads, plus crowd response states. Tested the actual stage entry, decoded music, featured segment, pause, resume and return to the bar. The supplied MP3 matches the source byte for byte. |
-| Delivery | Pass | Local HTTP checks covered 15 files, all shortcuts, the Chapter 2 menu and 22 guide links. Web archive entries were verified individually against their source pages. |
+| Delivery | Pass | Local HTTP checks covered 15 pages, the browser icon, all shortcuts, the Chapter 2 menu and 22 guide links. Web archive entries were verified individually against their source pages. |
 
 ## Reproduce
 
@@ -36,7 +36,7 @@ Run `npm ci`, `npm run build`, `npm test`, `node tools/bar.cjs`, `node tools/hol
 | Play.html | 35,897,047 | `8774bfe51399e4056f4f8677a23049a0db5b641aa8022296c4e9f692579f5622` |
 | Design.html | 37,134,832 | `c2420ddf81f86f9859a8cf32a4e860c7732e12532b08062bfa5e3c534e61cbc5` |
 | Kickoff.html | 28,756,829 | `d821e24c3271dc605b701b685da3877d38bbcfef42a84510698fe92c69a76e6d` |
-| Crotchcrickets-Web.zip | 92,821,394 | `cd2c8970ea2730a8ebadc8eee95a0b4d9730a8a7359f93afd46550a691aa4131` |
+| Crotchcrickets-Web.zip | 92,823,548 | `6bae03e94d6f05e3b8bf01ee7449aa3c48b3aafbec7118c95a5b25c6ac0f55fa` |
 
 ## Coverage limits
 

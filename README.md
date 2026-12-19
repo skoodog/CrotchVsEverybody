@@ -191,7 +191,7 @@ Three.js drives the moving camera, articulated models, vehicles, collision geome
 
 **Play.html**, **Kickoff.html** and **Design.html** are self-contained. Keep them side by side so the guide links work. The web package includes an index entry and shortcut pages. Serve it as a static site with the original filename capitalization. The game needs WebGL 2, embedded media playback and inline scripts. No network account, server logic or secret is required. The source archive includes production assets and tests and is intended for development only.
 
-The GitHub repository includes the tested HTML pages. Vercel runs `node tools/stage.cjs` to copy exactly 15 pages to `dist`. After changing source or assets, rebuild and test locally and commit the updated Play.html, Kickoff.html and Design.html together with the source. Keep the deployment ZIP, installed dependencies and test captures out of version control.
+The GitHub repository includes the tested HTML pages. Vercel runs `node tools/stage.cjs` to copy 15 pages and the tab icon to `dist`. After changing source or assets, rebuild and test locally and commit the updated Play.html, Kickoff.html and Design.html together with the source. Keep the deployment ZIP, installed dependencies and test captures out of version control.
 
 ## Build and test
 

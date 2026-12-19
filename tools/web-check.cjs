@@ -2,15 +2,14 @@
 // No browsing of the source tree and no connection to a hosting provider.
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const {chromium}=require('playwright'),assert=require('node:assert/strict')
-const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html","Kickoff.html"]
+const files=["index.html","Play.html","Design.html","Pawn.html","Nightmare.html","Defeat.html","Feeding.html","Earl.html","VHS.html","Cover.html","Character.html","Handling.html","Compare.html","Preview.html","Kickoff.html","favicon.ico"]
 const root=path.resolve(__dirname,'..')
 process.env.TEMP=process.env.TMP=path.join(root,'temp')
 const server=http.createServer((req,res)=>{
  const url=new URL(req.url,'http://localhost')
  const file=url.pathname==='/'?'index.html':url.pathname.slice(1)
- if(file==='favicon.ico')return res.writeHead(204).end()
  if(!files.includes(file))return res.writeHead(404).end()
- res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'})
+ res.writeHead(200,{'Content-Type':file==='favicon.ico'?'image/x-icon':'text/html; charset=utf-8','X-Content-Type-Options':'nosniff'})
  fs.createReadStream(path.join(root,file)).pipe(res)
 })
 async function check(){
@@ -52,7 +51,7 @@ async function check(){
    await page.keyboard.press('Tab');await page.waitForSelector('#hud.savvy')
    await page.keyboard.press('p')
    console.log('Chapter link, brief, start, scan and pause verified')
-   for(const name of files.slice(3,-1)){
+   for(const name of files.slice(3,-2)){
      const dest=fs.readFileSync(path.resolve(root,name),'utf8').match(/location\.replace\('([^']+)'\)/)[1]
      assert(files.includes(dest.split('#')[0]))
      await page.goto(base+name,{waitUntil:'commit'})
