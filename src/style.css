@@ -358,7 +358,7 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #world.atTable{cursor:default}
 #hud.seated>:not(#felt){display:none!important}
 #felt{inset:0;--gold:#ffd17a;--tag:clamp(11px,min(1.16vw,2.08vh),26px);--mono:clamp(10px,min(.84vw,1.49vh),22px);--card:clamp(28px,min(4.45vw,7.37vh),111px);color:#fff1ce;text-transform:uppercase;font:400 var(--tag) Strong;letter-spacing:.046em;pointer-events:auto;background:linear-gradient(#0007,transparent 17%,transparent 78%,#0005);animation:peek .71s ease both}
-@keyframes peek{0%,40%{background-color:#040404}100%{background-color:transparent}}
+@keyframes peek{0%{background-color:#040404}100%{background-color:transparent}}
 #felt>*{position:absolute}
 #felt button{background:#071812dc;border:1px solid #ddc3878a;text-transform:uppercase;font-size:1.18em;letter-spacing:.043em;padding:.57em 1.07em;white-space:nowrap;box-shadow:0 3px 10px #0003}
 #felt button:hover,#felt button:focus-visible{border-color:var(--gold);background:#824019;color:white}
@@ -368,20 +368,21 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #tableTop strong{font:400 1.68em Display;letter-spacing:.047em;transform:skewX(-6deg);color:var(--gold)}
 #tableStatus,#pot,#yourChips,#rankName,#betNote{font:var(--mono) Mono;letter-spacing:.11em}
 #tableLeave{right:3%;top:4%}
-#players{top:53%;left:3%;right:2%;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:.24em}
-#players>div{justify-self:center;position:relative;border-top:2px solid #9d8559;padding:.29em .38em .34em;min-width:76%;background:linear-gradient(#06150fea,#06150f58)}
-#players>div>b{font-weight:400;font-size:1.14em}
-#players>div>span{display:block;font:.91em Body;letter-spacing:.042em;color:#ecd9b2}
-#players .dealer>b:before{content:"D";color:#28190b;background:#fff0cb;text-shadow:none;display:inline-block;border-radius:100%;width:1.24em;font:.65em/1.24 Strong;margin-right:.4em;vertical-align:20%}
-#players .out{opacity:.56}
-#players .acting,#players .won{border-color:#ffc66b;color:var(--gold);background:linear-gradient(#814318de,#210d0488);box-shadow:0 -4px 20px #ffc66b44}
+#players{inset:0;pointer-events:none;text-align:center}
+#players>div{position:absolute;transform:translate(-50%,5.2vh);width:15vw;padding:.18em .1em .24em;white-space:nowrap;background:linear-gradient(90deg,#06070615,#100e09f5 18% 82%,#06070515);border-top:1px solid #b5955a}
+#players>div>b{font-weight:400;font-size:1.09em}
+#players>div>span{display:block;font:.97em Body;letter-spacing:.03em;color:#f8dfb3}
+#players .dealer>b:before{content:"D";color:#28190b;background:#fff0cb;display:inline-block;border-radius:100%;width:1.24em;font:.65em/1.24 Strong;margin-right:.4em;vertical-align:20%}
+#players .out{opacity:.59}
+#players .acting,#players .won{border-color:#ffc66b;color:var(--gold);background:linear-gradient(90deg,#30120422,#713010f7 18% 82%,#30120422);box-shadow:0 -4px 20px #ffc66b44}
 #players .won,#yourChips.won{color:#a1ffbf;border-color:#75fe99}
-#players>div>div{position:absolute;bottom:115%;left:50%;transform:translateX(-50%);display:flex;gap:.12em}
-#felt.waiting #players>div{min-width:62%}
-#pot{top:70%;left:29%;transform:translate(-50%,-50%);color:var(--gold);padding:.59em .74em;border-block:1px solid #ffe39988}
-#felt.waiting #pot{left:50%;top:64%}
-#boardCards,#pocket{display:flex;gap:.38em}
-#boardCards{left:50%;top:71%;transform:translate(-50%,-50%);perspective:700px}
+#players>div>div{position:absolute;top:calc(var(--dz) - 5.3vh);left:calc(50% + var(--dx));transform:translate(-50%,-50%);display:flex;gap:.12em}
+#players>div:nth-child(4)>div{top:11vh}
+#players>div:nth-child(2)>div,#players>div:nth-child(6)>div{top:-5vh}
+#players>div:nth-child(3)>div,#players>div:nth-child(5)>div{top:max(8vh,3.29em)}
+#pot{top:31.4%;left:50%;transform:translate(-50%,-50%);font-weight:bold;font-size:1.05em;color:var(--gold);padding:.35em .78em;border-block:1px solid #ffe39988;background:#011f18c9}
+#boardCards,#pocket{display:flex;gap:.32em}
+#boardCards{left:50%;top:42%;transform:translate(-50%,-50%);perspective:700px}
 .playingCard{width:var(--card);height:calc(var(--card)*1.38);border-radius:calc(var(--card)*.069);color:#151b21;background:linear-gradient(135deg,#fffffa,#ebe2cb);box-shadow:0 .18em .36em #0009;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:none;letter-spacing:0}
 .playingCard b,.playingCard i{font:400 calc(var(--card)*.55)/1 Strong}
 .playingCard i{font-family:Georgia,serif}
@@ -391,74 +392,73 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #boardCards .playingCard:nth-child(2){animation-delay:.085s}
 #boardCards .playingCard:nth-child(3){animation-delay:.17s}
 @keyframes deal{from{opacity:0;transform:translate(160%,-139%) rotateZ(22deg) rotateY(95deg)}}
-#players .playingCard{--card:clamp(24px,min(2.88vw,5vh),72px)}
-#playerCards{left:11.5%;top:81%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap}
-#pocket{justify-content:center;align-items:center;gap:0;margin:.69em 0}
-#pocket .playingCard{--card:clamp(32px,min(5.15vw,8.9vh),142px);transform:rotate(-9deg)}
+#players .playingCard{--card:min(3.6vw,4.45vh)}
+#playerCards{left:50%;top:60.6%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;text-shadow:0 .1em .14em black}
+#pocket{justify-content:center;align-items:center;gap:0;margin:.47em 0}
+#pocket .playingCard{--card:min(6.4vw,8vh);transform:rotate(-8deg)}
 #pocket .playingCard+.playingCard{margin-left:-.23em;transform:rotate(8deg)}
-#pocket.mucked{opacity:.6}
+#pocket.mucked{opacity:.55}
 #yourChips{color:var(--gold)}
-#decision{bottom:4%;left:50%;width:57%;transform:translateX(-50%);text-align:center}
-#betMessage{display:block;font:1.52em Strong;margin:.27em 0}
+#decision{bottom:1.9%;left:50%;width:65%;transform:translateX(-50%);text-align:center}
+#betMessage{display:block;font:1.36em Strong;margin:.23em 0;text-shadow:0 2px 4px black}
 #betNote{color:#e1bc7a}
-#betNote:not(:empty){margin:.48em 0 .95em}
+#betNote:not(:empty){margin:.32em 0 .69em}
 #felt #callBet,#felt #tableDeal{background:#efb960;color:#251709;box-shadow:0 .3em 1.1em #1306006b}
 #felt #callBet:hover,#felt #tableDeal:hover{background:#ffe6b2}
-#bets{display:flex;justify-content:center;gap:.45em}
+#bets,#sizing{display:flex;justify-content:center;gap:.45em}
 #bets button{min-width:7.65em}
-#felt.waiting #betMessage{text-transform:none;font:italic 1.72em Georgia,serif;letter-spacing:0}
+#sizing{align-items:center;position:fixed;bottom:1vh;left:calc(50% + 25vw);width:22vw;display:grid;grid-template-columns:repeat(3,1fr);gap:.21em}
+#sizing input{grid-column:1/4;grid-row:1;width:97%;margin:0;height:3vh;accent-color:#ffbc64;cursor:ew-resize}
+#sizing button{padding:.5em .14em;font-size:1.04em}
+#tableChat{left:2.3%;bottom:3%;width:22%;font:1.19em/1.18 Body;letter-spacing:0;text-transform:none;text-shadow:0 2px 3px #000;background:#080603c2;border-left:2px solid var(--gold);padding:.4em .77em;pointer-events:none}
+#tableChat b{display:block;color:var(--gold);font:1em Strong;letter-spacing:.066em;text-transform:uppercase}
+#felt.waiting #betMessage{text-transform:none;font:italic 1.38em Georgia,serif;letter-spacing:0}
+#felt.finished .toss{display:none}
 #felt .toss{width:1.59em;height:1.18em;border-radius:50%;background:#892110;border:.18em dashed #ffe4bf;box-shadow:0 3px #551104,0 5px 8px #0007;animation:ante .64s ease-out forwards}
-@keyframes ante{0%{left:var(--seat);top:var(--rail);transform:rotate(0deg)}72%{opacity:1}100%{left:29%;top:74%;opacity:0;transform:rotate(272deg)}}
+@keyframes ante{0%{left:var(--seat);top:var(--rail);transform:rotate(0deg)}72%{opacity:1}100%{left:50%;top:35%;opacity:0;transform:rotate(272deg)}}
+#felt.cinema>:not(#shedFilm),#felt:not(.cinema)>#shedFilm{display:none!important}
+#shedFilm{inset:0;background:linear-gradient(#09060399,transparent 19%,transparent 58%,#080505ec 95%),rgb(0 0 0 / var(--black))}
+#shedFilm>div{position:absolute;left:6%;bottom:8%;max-width:min(90%,49em);padding-left:1.3em;border-left:.27em solid #e56e35;text-shadow:0 2px 6px #020202;display:grid;gap:.25em}
+#shotLabel{font:1.07em Mono;letter-spacing:.14em;color:var(--gold)}
+#shotName{font:3.19em/1.2 Display;letter-spacing:.02em;transform:skewX(-5deg)}
+#shotLine{font:1.55em/1.19 Body;text-transform:none;letter-spacing:.012em;color:white}
+#skipShed{position:absolute;right:3%;top:4%}
+#felt[data-shot=exit] #shedFilm>div{opacity:calc(1 - var(--black))}
 @media(pointer:coarse){
  #felt kbd{display:none}
- #felt button{min-height:42px}
+ #felt button{min-height:min(42px,9vh)}
 }
 @media(orientation:landscape) and (max-height:590px){
- #decision{bottom:2%;width:65%}
- #betMessage{margin:.23em 0;font-size:1.32em}
- #felt button{font-size:1.17em;padding:.35em .75em}
- #players>div{padding:.09em .2em .18em}
- #players>div>span{font-size:.87em}
- #boardCards{top:69%}
- #felt.waiting #pot{top:63%}
- #pot{padding:.32em .56em}
+ #decision{bottom:1.5%;width:55%}
+ #betMessage{margin:.12em 0;font-size:1.15em}
+ #felt button{font-size:1.17em;padding:.35em .62em}
+ #felt #sizing button{padding:.12em .06em;font-size:1em}
+ #players>div{padding:.09em .1em .18em}
+ #players>div>span{font-size:.91em}
+ #pot{padding:.24em .56em}
  #bets button{min-width:6.25em}
+ #tableChat{padding:.3em .5em}
 }
 @media(max-aspect-ratio:13/10){
- #world.atTable{height:71vw;top:5%;bottom:auto}
- #felt{--tag:clamp(11px,1.82vw,21px);--card:9vw;--mono:clamp(10px,1.65vw,20px);background:linear-gradient(transparent 0 calc(5% + 50vw),#0a2219 calc(5% + 70vw),#03110e)}
+ #felt{--tag:clamp(11px,1.82vw,21px);--card:min(8vw,6vh);--mono:clamp(10px,1.65vw,20px)}
  #tableTop,#tableLeave{top:1.4%}
  #felt #tableLeave{font-size:1em}
- #players{top:calc(5% + 38vw);gap:.11em;left:0;right:0;letter-spacing:0}
- #players>div>b{font-size:clamp(10px,2.3vw,18px);white-space:nowrap}
- #players>div{width:100%;padding:.24em 0}
- #players>div>span{font-size:.85em}
- #players .playingCard{--card:5.85vw}
- #players .dealer>b:before{position:absolute;top:-1.6em;left:0}
- #pot,#felt.waiting #pot{top:49%;left:50%}
- #boardCards{top:59%}
- #playerCards{left:50%;top:74%}
- #pocket .playingCard{--card:min(11vw,6vh)}
- #decision{width:98%;bottom:3%}
- #bets button{min-width:26vw;padding:1em .5em}
- #betMessage{font-size:1.64em}
- #felt.waiting #betMessage{font-size:1.48em}
- #felt.waiting #playerCards{top:66%}
- #players .playingCard{--card:min(5.85vw,3.8vh)}
- #felt.finished #decision{bottom:2.35%}
+ #players>div{width:22%;padding:.18em 0;letter-spacing:0;transform:translate(-50%,min(5.2vh,5vw))}
+ #players>div>span{font-size:.95em;letter-spacing:0}
+ #players .playingCard{--card:min(5vw,3.8vh)}
+ #pocket .playingCard{--card:min(10vw,7vh)}
+ #decision{width:98%;bottom:1.35%}
+ #bets button{min-width:27vw;padding:.61em .39em}
+ #sizing{position:static;display:flex;width:auto;margin:.48em auto}
+ #sizing input{width:34vw}
+ #sizing button{min-width:15vw}
+ #tableChat{bottom:17.5%;width:94%;font-size:1.08em;left:3%;padding:.26em .45em;max-height:8vh;overflow:auto;pointer-events:auto;touch-action:pan-y}
+ #tableChat b{display:inline;margin-right:.48em}
+ #players>div:nth-child(4)>div{top:10vh}
+ #tableTop strong{font-size:1.27em}
+ #betMessage{font-size:1.38em}
+ #felt.waiting #betMessage{font-size:1.38em}
 }
-@media(min-aspect-ratio:4/5) and (max-aspect-ratio:13/10){
- #world.atTable{height:88%;top:0}
- #players{top:47%}
- #felt{--card:6vw;background:linear-gradient(transparent 64%,#09261c 86%,#061714)}
- #pot{left:23%;top:66%}#felt.waiting #pot{top:62%}
- #boardCards{top:65%}
- #playerCards{left:12%;top:81%}
- #pocket .playingCard{--card:6vw}
- #decision{width:64%}
- #bets button{min-width:18vw}
-}
-
 
 #dispatch{top:4%;left:50%;transform:translateX(-50%);background:#180a0bed;border:1px solid #f65942;border-top-width:4px;display:flex;gap:.72em;align-items:center;padding:.26em .9em;color:#ff7559;text-transform:uppercase;font:1em Strong;letter-spacing:.08em}
 #dispatch strong{font:1.55em Display;color:white;letter-spacing:.05em}

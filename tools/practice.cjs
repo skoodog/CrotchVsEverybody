@@ -30,6 +30,8 @@ module.exports=async function practice(host,url=pathToFileURL(path.resolve('Play
    assert.match(await page.locator('#interact').innerText(),/knock/i)
    await tap('#action');await tick(15)
    assert(await page.locator('#world.atTable').isVisible())
+   assert.equal(await page.getAttribute('#felt','data-shot'),'open')
+   await tap('#skipShed');await tick(4)
    await tap('#tableDeal');await tick(4)
    assert.equal(await page.locator('#pocket .playingCard').count(),2)
    // The deal's CSS fade uses the real browser clock.
@@ -40,7 +42,7 @@ module.exports=async function practice(host,url=pathToFileURL(path.resolve('Play
    const start=await seats()
    await tick(25)
    const later=await seats()
-   for(const [x,y,w,h] of [[12,64,93,110],[132,62,107,107],[251,61,93,110],[363,57,98,115],[478,60,102,111],[596,63,92,108],[732,60,99,108],[687,286,134,93]]){
+   for(const [x,y,w,h] of [[166,239,50,44],[72,140,49,47],[166,40,50,46],[397,3,50,47],[628,40,50,46],[745,140,49,47],[629,239,50,44],[370,273,104,40]]){
      let changed=0
      for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++){
        const index=3*(844*j+i)

@@ -156,7 +156,7 @@ export function muteGrowl(){throat?.stop()}
 let dialogue=null,hitIndex=0
 export function loadTakes(){
  if(!audio)return
- return loadingTakes??=Promise.all((ASSETS.bar?[...Object.keys(ASSETS.crowd),'smash']:['crotch','earl','smash','gloat','sob','moan','pant','shriek']).map(async key=>{
+ return loadingTakes??=Promise.all((ASSETS.bar?[...Object.keys(ASSETS.crowd),'smash']:['crotch','earl','smash','gloat','sob','moan','pant','shriek',...Object.keys(ASSETS.crowd||{})]).map(async key=>{
    if(!clips[key]){
      const raw=atob((ASSETS.crowd?.[key]||ASSETS[key]).split(',')[1])
      const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
@@ -373,4 +373,29 @@ export function crowdReaction(i,ia,tn){
 export function lager(){
  for(let k=0;k<4;k++)note(271+k*48,.19,.29,'sine',.14*k,91)
  puff(970,.46,.68)
+}
+
+// A phone-sized speaker. Both the siren and the chuckles share the table
+// voice bus so pausing or leaving also stops the sound of the prank.
+export function tableSound(cue){
+ if(!audio||!enabled)return
+ const t=audio.currentTime,siren=cue==='siren'
+ const filter=audio.createBiquadFilter(),pan=audio.createStereoPanner()
+ filter.type='bandpass';filter.frequency.value=siren?1230:730;filter.Q.value=1.06
+ filter.connect(pan).connect(bus);pan.pan.value=-.48
+ for(let i=0;i<(siren?1:6);i++){
+   const node=audio.createOscillator(),g=audio.createGain()
+   node.type=siren?'triangle':'sawtooth'
+   const at=t+(siren?0:i*.14+(i%2)*.06),len=siren?1.92:.21
+   if(siren){
+     for(let k=0;k<=80;k++)node.frequency.linearRampToValueAtTime(975-333*Math.cos(k*.31),at+len*k/80)
+   }else{
+     node.frequency.setValueAtTime(209+(i%2)*42,at)
+     node.frequency.exponentialRampToValueAtTime(113,at+len)
+   }
+   g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(siren?.24:.15,at+.04)
+   g.gain.exponentialRampToValueAtTime(.001,at+len)
+   node.connect(g).connect(filter);node.start(at);node.stop(at+len+.02)
+   activeParty.add(node);node.onended=()=>activeParty.delete(node)
+ }
 }

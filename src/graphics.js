@@ -65,10 +65,10 @@ export function lamp(p,x,y,z,color,intensity,limit){const o=new T.PointLight(col
 export async function textures(){
  let loader=new T.TextureLoader()
  const images={}
- await Promise.all((ASSETS.bar?['iowa','rivals','hosts','patrol','band','commercial','bottles','history','range','brickyard','road','iron','brick','stone','jacket','hero','hero-material']:['drum','ochre','blue','tread','switchplate','table','honky','cinema','loading','tower','roadside','sedan','truck','bay','bulletin','cabinets','stained','desk','bench','shelf','drawers','poster','sky','road','iron','brick','stone','jacket','mechanic','undead','hero','hero-material','guitars','stereo','jewels','peg']).map(async id=>{
+ await Promise.all((ASSETS.bar?['iowa','rivals','hosts','patrol','band','commercial','bottles','history','range','brickyard','road','iron','brick','stone','jacket','hero','hero-material']:['drum','ochre','blue','tread','switchplate','table','eyes','sugarbear','pokerA','pokerB','honky','cinema','loading','tower','roadside','sedan','truck','bay','bulletin','cabinets','stained','desk','bench','shelf','drawers','poster','sky','road','iron','brick','stone','jacket','mechanic','undead','hero','hero-material','guitars','stereo','jewels','peg']).map(async id=>{
   const t=await loader.loadAsync(ASSETS[id])
   t.colorSpace=id==='hero-material'?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4
-  if(id.startsWith('hero')||['iowa','rivals','hosts','patrol','band'].includes(id))t.flipY=false
+  if(id.startsWith('hero')||id==='sugarbear'||id.startsWith('poker')||['iowa','rivals','hosts','patrol','band'].includes(id))t.flipY=false
   if(!['jacket','mechanic','undead'].includes(id))t.wrapS=t.wrapT=T.RepeatWrapping
   images[id]=t
  }))

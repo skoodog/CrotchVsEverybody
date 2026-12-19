@@ -13,7 +13,7 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
    const src=path.join(root,'src',key+'.mp3')
    assets[key]=uri('audio/mpeg',fs.readFileSync(src))
  }
- for(const id of ['logo','cover','jacket','mechanic','undead','boarding','table','town','pawn','sky','materials','shop','sedan','truck','details','bay','roadside','props']){
+ for(const id of ['logo','cover','jacket','mechanic','undead','boarding','table','eyes','town','pawn','sky','materials','shop','sedan','truck','details','bay','roadside','props']){
    const source=sharp(locate(id))
    if(id==='town'){
      for(const [i,k] of ['honky','loading','cinema','tower'].entries()){
@@ -51,6 +51,12 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
  }
  licenses.push(fs.readFileSync(path.join(dep,'three','LICENSE'),'utf8'))
  const output=esbuild.buildSync({entryPoints:[path.join(root,'src/main.js')],nodePaths:[dep],bundle:true,write:false,minify:true,legalComments:'inline',target:'es2020'}).outputFiles[0].text
+ assets.seven=fs.readFileSync(path.join(root,'assets','seven.glb')).toString('base64')
+ for(const id of ['pokerA','pokerB','sugarbear'])assets[id]=uri('image/webp',await sharp(locate(id)).webp({quality:88}).toBuffer())
+ assets.crowd={}
+ for(const filename of fs.readdirSync(path.join(root,'assets','poker')).filter(k=>k.endsWith('.mp3'))){
+   assets.crowd[filename.slice(0,-4)]=uri('audio/mpeg',fs.readFileSync(path.join(root,'assets','poker',filename)))
+ }
  const html=read('src/index.html').replace('/*styles*/',()=>css).replace('/*assets*/',()=>JSON.stringify(assets)).replace('/*game*/',()=>output.replace(/<\/script/ig,'<\\/script')).replace('<!--credits-->',()=>'<!--\n'+licenses.join('\n')+'\n-->')
  fs.writeFileSync(path.join(root,'Play.html'),html)
  // Split the chapters so the plaza never downloads the bar's model or voice library.

@@ -12,7 +12,15 @@ Talk to Maggie at the bar with E and buy a $6 Sunny Hound with another E. Five b
 
 ## Behind the seven of spades
 
-The unmarked annex opposite the rear exit at Lucky 7 has an eight-seat hold’em table. Look for the seven of spades. Press E to knock and again to deal. C checks or calls, R raises and F folds. X or Escape leaves the table. Play chips have no cash value. The chapter pauses while you play.
+### Seven of Spades
+
+Find the shed behind Lucky 7 in Chapter 1 or [start in the alley](https://crotchvseverybody.vercel.app/Play.html#shed) and choose **Seven of Spades**. Press **E** or **USE** at the card on the door. Watch the introductions or press **E** to skip. The characters’ bios and dialogue are fictional satire. Their synthetic voices perform original table banter.
+
+Press **E** to deal. Eight players get $10,000 each in play chips, with $10 and $20 blinds. **C** checks or calls, **F** folds and **R** bets or raises to the displayed amount. Adjust it with the slider, **1** for half pot or **2** for pot. **A** commits your stack when legal. Press **E** after folding or going all in to speed up play. The dealer rotates, all-ins can create side pots and tied pots split clockwise starting left of the button.
+
+**X** or **Escape** leaves the table, folding when possible. Your remaining stack stays at the table while the chapter resumes. No rebuys. Bust and the shed disappears for the rest of the run. Win all $80,000 and you can cash out. Chips have no real-world value.
+
+The seven guest models are in [Seven-of-Spades.blend](assets/Seven-of-Spades.blend). To regenerate the runtime meshes, run Blender in background mode with `--python tools/cast.py -- --poker`. Rebuild the voice clips with `tools/voices.ps1 -Poker -Encoder ffmpeg` on Windows. The two body sheets provide clothing and skin. The seated atlas and Sugarbear’s new portrait provide the facial textures. The guests in the pan and dialogue inserts use separate animated portrait meshes.
 
 ## Lucky 7 Pawn and ticket 07
 

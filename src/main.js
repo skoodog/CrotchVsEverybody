@@ -69,6 +69,7 @@ const home=['Main menu','stop',()=>show('home')],controls=['Controls','pad',()=>
 const night=['Nightmare mode','target',()=>start(true,false,true)]
 const drill=['Practice sidestep','target',()=>start(true,false,'drill')]
 const retryNight=['Retry Nightmare','restart',night[2]]
+const shed=['Seven of Spades','target',()=>start(true,false,false,'shed')]
 const pawn=['Lucky 7 Pawn','target',()=>start(true,false,false,true)]
 const practice=['Drive the getaway','play',()=>start(true,false,false,false,true)]
 const watchBite=['Watch Earl feed','play',()=>start(true,true,true)]
@@ -86,7 +87,7 @@ function show(id,result){
  music(true)
  game?.clear()
  if(id==='home'){
-  choices($('primary'),bar?(location.hash==='#band'?[concert,play,brief,controls,plaza]:[play,brief,controls,concert,plaza]):location.hash==='#dodge'?[drill,night,play,controls]:location.hash==='#getaway'?[practice,play,night,controls]:location.hash==='#pawn'?[pawn,play,brief,controls]:location.hash==='#lastlaugh'?[watchLoss,play,controls]:location.hash==='#feeding'?[watchBite,night,play]:location.hash==='#nightmare'?[night,drill,watchBite,play,controls]:[play,brief,night,controls,kickoff])
+  choices($('primary'),bar?(location.hash==='#band'?[concert,play,brief,controls,plaza]:[play,brief,controls,concert,plaza]):location.hash==='#dodge'?[drill,night,play,controls]:location.hash==='#getaway'?[practice,play,night,controls]:location.hash==='#shed'?[shed,play,brief,controls]:location.hash==='#pawn'?[pawn,play,brief,controls]:location.hash==='#lastlaugh'?[watchLoss,play,controls]:location.hash==='#feeding'?[watchBite,night,play]:location.hash==='#nightmare'?[night,drill,watchBite,play,controls]:[play,brief,night,controls,kickoff])
   return
  }
  let html,opts

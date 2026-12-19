@@ -1,5 +1,6 @@
-import {T,V,group,mesh,lit,cyl,mat,flat,PI,halo,radial,clamp} from './graphics.js'
+import {T,V,group,lit,cyl,mat,flat,PI,halo,clamp,box,segment} from './graphics.js'
 import {handRig} from './hands.js'
+import {shedScene} from './shed.js'
 import {hero} from './holdem.mjs'
 
 // Coordinates on the 1672 x 941 portrait atlas. Each seat has its own
@@ -13,7 +14,7 @@ const people=[
  [713,936,826,236,45,60,816,233,850,239,832,429],
  [936,1158,1032,254,53,70,1014,255,1044,246,1040,430],
  [1158,1416,1274,264,55,74,1254,267,1290,261,1265,430],
- [1416,W,1520,264,54,70,1530,258,1561,252,1551,316]
+ [1416,W,1524,264,52,76,1506,270,1541,269,1559,373]
 ]
 const soft=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 const bell=(v,w)=>Math.exp(-v*v/(w*w))
@@ -62,7 +63,7 @@ function guest(scene,material,idx){
  const phase=idx*2.79,frequency=1.33+.097*idx
  const signs=[1,-1,1,-1,-1,1,-1]
  const state={look:0,fold:0,bob:0,breath:0,turn:0}
- function pose(time,dt,h,pulse){
+ function pose(time,dt,h,pulse,beat,lookUp,loss){
    const turn=h?.turn===idx,folded=h?.players[idx].folded
    const wonder=sin(time*.77+phase*2)*.5+.5
    const side=signs[idx]
@@ -91,81 +92,171 @@ function guest(scene,material,idx){
      arms.position.y+=sin(time*1.28+phase)*4.9
      arms.position.x+=head.rotation.y*21
    }
+   // React to the knock, then follow the active seat and table talk.
+   head.rotation.x+=.19*(1-lookUp)
+   head.position.y=451-cy-ry*.61-10*(1-lookUp)
+   const scene=beat?.cue,part=beat?.seat===idx
+   const speaking=part&&scene!=='siren'
+   if(speaking){
+     head.position.y+=2*sin(time*22);head.rotation.z+=.04*sin(time*7)
+     chest.position.y+=3.3
+   }
+   if(idx===0&&h&&(!turn||scene==='glance')){
+     const glance=soft(sin(time*1.83),-.59,.56)
+     head.rotation.y+=.29*glance;head.rotation.x+=.18*glance*cos(time*3.5)
+   }
+   if(idx===1&&h){
+     const check=scene==='watch'?1:soft(sin(time*1.47),.52,.99)
+     head.rotation.x+=.25*check;head.rotation.y-=.16*check
+     arms.rotation.z-=.096*check
+     if(scene==='poke')arms.position.x+=14*sin(PI*beat.progress)
+   }
+   if(idx===2&&scene==='poke')head.rotation.y-=.33*soft(beat.progress,.27,.74)
+   if(idx===3&&scene==='hair'){
+     head.rotation.z+=.139*sin(PI*beat.progress)
+     chest.rotation.z+=.049*sin(time*6)
+   }
+   if(idx===6){
+     if(speaking){
+       const lean=sin(PI*beat.progress)
+       head.position.y+=8*lean;chest.rotation.x+=.091*lean
+       arms.rotation.x+=.14*lean
+     }
+   }
+   if(idx===6&&(scene==='alert'||scene==='siren')){
+     head.rotation.y+=.39*sin(8*time);head.position.y+=8;chest.position.y+=6
+   }
+   if((idx===1||idx===2)&&scene==='snicker'){
+     head.rotation.x+=.12;chest.position.y+=3.5*sin(time*22)
+   }
+   // Each losing player has a different tell, amplified on elimination.
+   const k=loss+(!winner&&h?.done&&!h.players[idx].out?.28*pulse:0)
+   if(k){
+     head.rotation.x+=k*[.34,.32,-.17,-.22,.21,-.26,.12][idx]
+     head.rotation.y+=k*[.26,-.29,.02,.18,-.24,0,.42][idx]*cos(time*6)
+     head.rotation.z+=k*[-.19,.03,.18,-.16,.23,-.08,.18][idx]
+     arms.position.y+=k*[-21,12,-19,-22,-16,21,-24][idx]
+     chest.position.y-=k*[11,7,3,0,11,-7,8][idx]
+     chest.rotation.z+=k*.061*side
+   }
    state.bob=arms.position.y+hy+28
  }
  return {pose,state,hx}
 }
 
-function dealerHand(scene,tex){
- const wrist=group(scene),hand=group(wrist)
- hand.scale.setScalar(1320)
+function props(stage,tex){
+ const gold=mat(0xd9ae64),steel=mat(0x211d1a)
+ const watch=group(stage,330,-446,120)
+ box(watch,steel,0,0,0,17,43,9)
+ for(let i=-3;i<=3;i++)box(watch,gold,0,i*6,5,16,3,2)
+ for(let j=0;j<2;j++)cyl(watch,j?steel:gold,0,0,7+4*j,14-3*j,4).rotation.x=PI/2
+ box(watch,gold,0,4,14,1,8,1);box(watch,gold,-3,1,14,6,1,1)
+ const phone=group(stage,356,-433,130)
+ box(phone,steel,0,0,0,37,67,6);box(phone,lit(0x365580),0,0,4,32,60,2)
+ const lamp=box(phone,lit(0xf82926),0,0,6,24,14,2)
+ const touch=group(stage),hand=group(touch)
+ hand.scale.setScalar(407)
  const fingers=handRig(hand,tex.jacket,false,1)
- const orange=mat(0xd65618,{shininess:43}),ivory=mat(0xeccda7)
- cyl(hand,mat(0x793008),0,.067,0,.052,.044,.051)
- for(let i=0;i<9;i++)cyl(hand,orange,0,.05+.004*i,0,.052,.0029,.052,24)
- cyl(hand,orange,0,.195,0,.074,.24,.091,28)
- cyl(hand,ivory,0,.129,0,.079,.022,.081,28)
- cyl(hand,mat(0x743d25),0,.144,0,.0806,.007,.081,28)
- const shadow=flat(scene,lit(0x080303,{transparent:true,map:radial(),opacity:.91,depthWrite:false}),0,0,120,379,210)
- const piles=[]
- for(let i=0;i<3;i++){
-   const stack=group(scene,1317+i*63,-824+(i%2)*22,147)
-   const chip=mat([0x88251d,0x1f4840,0x282538][i])
-   stack.rotation.x=.56
-   for(let j=0;j<6+i;j++){
-     cyl(stack,chip,0,j*6,0,28,5.5,28,28)
-     cyl(stack,ivory,0,j*6+2.7,0,28.1,.91,28,28)
-   }
-   cyl(stack,chip,0,6*(6+i),0,24,1.6,24,28)
-   flat(scene,lit(0x080303,{map:radial(),transparent:true,depthWrite:false,opacity:.86}),stack.position.x,stack.position.y-6,126,137,68)
-   piles.push(stack)
- }
- const loose=group(scene,0,0,167)
- cyl(loose,mat(0x9f301c),0,0,0,26,5,26,32)
- cyl(loose,ivory,0,2.6,0,21,1,21,32)
- cyl(loose,mat(0x8c1c10),0,3.22,0,16,1,16,32)
- return (time,dt,pulse)=>{
-   wrist.rotation.order='ZYX'
-   wrist.rotation.set(.02+.061*sin(time*2.1),-1.39-.16*pulse,-2.26+.044*sin(time*1.73)-pulse*.22,'ZYX')
-   wrist.position.set(1502+6*cos(time*1.1)-pulse*134,-871+sin(time*1.83)*7+pulse*113,280)
-   shadow.position.x=wrist.position.x;shadow.position.y=wrist.position.y-37
-   fingers.pose(dt,.28+.094*sin(time*2.27)+pulse*.31,.21+.14*cos(time*3.16),.41)
-   loose.rotation.set(.84+.053*sin(time*3),time*1.8,.1)
-   loose.position.set(1430+4*sin(time*1.64)-pulse*146,-795+4*sin(time*2.55)+pulse*117,164)
+ const forearm=segment(stage,mat(0xb97050),V(0,0,0),V(0,1,0),13)
+ return (t,dt,beat,h)=>{
+   const cue=beat?.cue,u=beat?.progress||0
+   const check=cue==='watch'?1:soft(sin(t*1.47),.52,.99)
+   watch.position.y=-445+2.7*sin(t)+check*8;watch.rotation.z=.39+check*.24*sin(9*t)
+   phone.visible=cue==='siren'
+   phone.position.y=-434+98*soft(u,0,.22)*(1-soft(u,.84,1))
+   phone.rotation.z=.21+sin(12*t)*.063
+   lamp.material.color.setHex(sin(18*t)>0?0xf42222:0x37cdff)
+   const hair=cue==='hair',poke=cue==='poke'
+   touch.visible=forearm.visible=hair||poke
+   if(!touch.visible)return
+   const f=soft(u,0,.37)*(1-soft(u,.57,.92))
+   touch.position.set(hair?875+f*4:435+81*f,hair?-434+156*f:-431+62*f,147)
+   touch.rotation.set(0,-1.06,hair?PI-.11:-1.42,'ZYX')
+   fingers.pose(dt,.38,.2,1)
+   const elbow=hair?V(910,-455,102):V(417,-454,109)
+   const direction=touch.position.clone().sub(elbow)
+   forearm.position.copy(elbow).lerp(touch.position,.5)
+   forearm.scale.y=direction.length()
+   forearm.quaternion.setFromUnitVectors(V(0,1,0),direction.normalize())
  }
 }
 export function performance(renderer,tex){
  const stage=new T.Scene(),cam=new T.OrthographicCamera(0,W,0,-H,.1,1600)
  cam.position.z=960
- const map=tex.table
+ const map=tex.eyes
  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
  const material=lit(0xffffff,{map,side:T.DoubleSide})
- const guests=people.map((_,i)=>guest(stage,material,i))
+ const alwaysBare=material.clone()
+ const guests=people.map((_,i)=>guest(stage,i===6?alwaysBare:material,i))
  // The lamps and felt stay still while the seats move in front of them.
  const backdrop=flat(stage,lit(0xffffff,{map}),W/2,-H/2,-2,W,H)
  const glow=halo(stage,843,-126,132,0xffc05e,1010,.055,433)
- const ember=halo(stage,1594,-288,158,0xff6322,47,.5,39)
+ const ember=halo(stage,1596,-358,158,0xff6322,47,.5,39)
  const smoke=Array.from({length:19},()=>halo(stage,0,0,161,0xb6bdd6,0,0))
  const key=new T.DirectionalLight(0xffd895,2.45)
  key.position.set(-.2,.85,.58);stage.add(key,new T.HemisphereLight(0xf4ddc7,0x2f343d,1.38))
- const hand=dealerHand(stage,tex)
+ const actProps=props(stage,tex)
+ const screen=new T.WebGLRenderTarget(W,H,{depthBuffer:true})
+ const room=shedScene(renderer,tex,screen.texture,people)
  let t=0,actors=Array(8).fill(-20)
- function animate(dt,h){
+ function animate(dt,h,mode,time,idx,beat){
    t+=dt
    const pulse=i=>sin(PI*clamp((t-actors[i])/.62,0,1))
-   for(let i=0;i<hero;i++)guests[i].pose(t,dt,h,pulse(i))
-   hand(t,dt,pulse(hero))
+   if(mode==='open'||mode==='exit'||mode==='sit'&&time<2.86){
+     room(dt,t,h,pulse,mode,time);return
+   }
+   const pan=mode==='pan',cut=mode==='out'||pan
+   for(let i=0;i<hero;i++){
+     const look=pan&&idx===-1?soft(time,.13+i*.058,.56+i*.058):1
+     guests[i].pose(t,dt,h,pulse(i),beat,look,mode==='out'&&idx===i?sin(PI*clamp(time/2,0,1)):0)
+   }
+   actProps(t,dt,beat,h)
+   material.map=(pan&&idx===-1&&time<.27||!cut&&!beat)?tex.table:tex.eyes
    glow.material.opacity=.071+.011*sin(t*2.91)+.002*sin(t*52)
-   ember.position.set(1594+2.1*cos(t*1.05),-288+guests[6].state.bob,158)
+   ember.position.set(1596+2.1*cos(t*1.05),-358+guests[6].state.bob,158)
    ember.material.opacity=.22+.58*Math.pow(.5+.5*sin(t*1.19),4)
    for(const [j,o] of smoke.entries()){
      const u=(t*.19+j/19)%1
      o.position.x=1595+41*sin(7*u+t*.72)*u+21*u
-     o.position.y=-286+u*216+guests[6].state.bob*(1-u)
+     o.position.y=-356+u*216+guests[6].state.bob*(1-u)
      o.material.opacity=.073*sin(u*PI)
      o.scale.set(19+u*92,13+u*72,1)
    }
-   renderer.setRenderTarget(null);renderer.render(stage,cam)
+   let width=W,height=H,x=W/2,y=H/2
+   if(cut){
+     const aspect=innerWidth/innerHeight,wide=idx===-1
+     const target=people[Math.max(0,idx)]
+     height=wide?Math.min(H,Math.max(570,W/aspect)):Math.min(560,Math.max(374,302/aspect))
+     width=Math.min(W,height*aspect);height=width/aspect
+     const slide=pan&&!wide?soft(time,0,.34):1
+     const from=idx>0?people[idx-1][2]:W/2
+     if(idx===0){
+       const intro=Math.min(W,Math.max(570*aspect,W*.85))
+       width=width*slide+intro*(1-slide);height=width/aspect
+     }
+     x=wide?W/2:clamp(from+(target[2]-from)*slide,width*.5,W-width*.5)
+     y=wide?Math.max(height/2,346):target[3]+56
+     if(height>H)y=H/2
+     stage.background=new T.Color(0x080603)
+   }
+   cam.left=x-width/2;cam.right=x+width/2;cam.top=-y+height/2;cam.bottom=-y-height/2;cam.updateProjectionMatrix()
+   renderer.setRenderTarget(cut?null:screen);renderer.render(stage,cam)
+   if(!cut){
+     room(dt,t,h,pulse,mode,time,beat)
+     // Show the speaking player's hands and face in a live insert above captions.
+     if(mode==='play'&&beat&&beat.seat!==hero&&innerWidth>innerHeight*1.3){
+       const who=beat.cue==='siren'&&beat.progress>.49?6:beat.seat
+       const cx=people[who][2]
+       const w=Math.floor(innerWidth*.138),height=Math.floor(Math.min(innerHeight*.237,w*.93))
+       const width=348*w/height
+       cam.left=clamp((beat.cue==='poke'?cx+77:cx)-width*.5,0,W-width)
+       cam.right=cam.left+width;cam.top=-145;cam.bottom=-493;cam.updateProjectionMatrix()
+       const rect=[Math.floor(.018*innerWidth),Math.floor(.197*innerHeight),w,height]
+       renderer.setViewport(...rect);renderer.setScissor(...rect);renderer.setScissorTest(true)
+       renderer.render(stage,cam)
+       renderer.setScissorTest(false);renderer.setViewport(0,0,innerWidth,innerHeight)
+     }
+   }
  }
  return {animate,cue:i=>actors[i]=t}
 }

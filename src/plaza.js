@@ -426,7 +426,7 @@ export function plaza(scene,tex){
    for(let y of [1.2,2.45])box(decor,trim,x,y,1,.08,.06,44)
    for(let i=-20;i<22;i+=.36)for(let s of [-1,1])segment(decor,trim,V(x,1.2,i),V(x,2.45,i+1.25*s),.009)
  }
- const door=annex(scene,mall,tex,{wall,solid,brick,metal,concrete})
+ const door=annex(scene,tex,{block,obstacles,walls,metal,concrete})
  const pawn=pawnShop(scene,mall,tex,{solid,wall,block,sign,floor,brick,metal,concrete})
  wall(4.4,-20.59,58.8,.24,concrete,2.2)
  wall(29.29,23,8.6,.315,concrete,.83)

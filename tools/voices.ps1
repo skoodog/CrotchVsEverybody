@@ -1,8 +1,9 @@
 # Chapter 02 original crowd dialogue. Run in the repository on Windows.
-param([string]$Encoder='ffmpeg')
+param([string]$Encoder='ffmpeg',[switch]$Poker)
 $ErrorActionPreference='Stop'
 $parts=Get-Content src/banter.json -Raw |ConvertFrom-Json
 $destination=Join-Path (Get-Location).Path 'assets\bar'
+if($Poker){$destination=Join-Path (Get-Location).Path 'assets\poker'}
 [void][IO.Directory]::CreateDirectory($destination)
 function Write-CommentaryTake([string]$Name,[string]$Text,[string]$Who,[int]$Rate){
  $v=New-Object -ComObject SAPI.SpVoice
@@ -17,6 +18,17 @@ function Write-CommentaryTake([string]$Name,[string]$Text,[string]$Who,[int]$Rat
  try{[void]$v.Speak($Text)}finally{$stream.Close()}
  & $Encoder -loglevel error -y -i $path -af "silenceremove=start_periods=1:start_duration=0.006:start_threshold=-48dB,highpass=f=75,lowpass=f=6700,acompressor=threshold=0.08:ratio=3:makeup=2" -ar 24000 -b:a 80k (Join-Path $destination ($Name+'.mp3'))
  if($LASTEXITCODE){throw $Name}
+}
+if($Poker){
+ $scenes=Get-Content src/tableTalk.json -Raw | ConvertFrom-Json
+ for($i=0;$i -lt $scenes.Count;$i++){
+   for($j=0;$j -lt $scenes[$i].Count;$j++){
+     $line=$scenes[$i][$j]
+     $idx=$line[0]
+     if($line[1]){Write-CommentaryTake ('felt'+$i+'_'+$j) $line[1] @('DavidM','MarkM','MarkM','ZiraM','DavidM','DavidM','MarkM','DavidM')[$idx] @(2,2,0,2,1,1,3,1)[$idx]}
+   }
+ }
+ return
 }
 for($i=0;$i -lt $parts.heckles.Count;$i++){
  Write-CommentaryTake ('heckle'+$i) $parts.heckles[$i] @('DavidM','MarkM')[$i%2] ($i%3)

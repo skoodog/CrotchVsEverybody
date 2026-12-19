@@ -4,13 +4,14 @@ Posed objects are parented around real shoulder, elbow, hip and knee pivots.
 """
 from pathlib import Path
 from math import pi, sin, cos, exp
-import bpy
+import bpy, sys
+poker='--poker' in sys.argv
 from mathutils import Vector
 root=Path(__file__).resolve().parents[1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 materials=[]
-for name in ('iowa','rivals','hosts','patrol','band'):
+for name in (('pokerA','pokerB','table','sugarbear') if poker else ('iowa','rivals','hosts','patrol','band')):
     mat=bpy.data.materials.new(name)
     mat.use_nodes=True
     nodes=mat.node_tree.nodes
@@ -37,6 +38,20 @@ def model(idx):
     hair=[35,27,30,35,32,27,28,34,28,28,29,29,29,24,24,27,28,32,34,32][idx]
     headw=[32,28,30,30,31,27,27,29,26,26,26,27,25,25,24,24,26,28,26,25][idx]
     cap=idx in (0,4,11,12)
+    if poker:
+        # Seven of Spades. T-pose outlines in each 627px quadrant, plus
+        # landmarks for projecting the original seated faces, including hair.
+        female=idx==3;heavy=idx in (1,5);stock=idx==6;cap=False
+        top=[8,11,6,7,7,12,7][idx];foot=[609,607,611,610,615,615,615][idx]
+        height=[1.74,1.80,1.91,1.67,1.84,1.86,1.82][idx];scale=height/(foot-top)
+        shoulder=[127,127,127,125,132,133,130][idx]
+        torso=[78,93,82,53,69,111,77][idx];hip=[69,78,78,66,63,94,76][idx]
+        belt=[275,292,267,243,296,285,285][idx];crotch=[342,354,324,329,343,349,337][idx]
+        neck=[108,108,94,101,102,101,105][idx]
+        hair=[35,30,31,30,30,27,31][idx];headw=[32,31,30,29,29,30,32][idx]
+        px,py,pw,ph=[(155,191,53,157),(385,197,45,134),(589,184,46,134),
+            (823,174,42,132),(1031,196,47,137),(1277,196,50,137),(504,213,140,419)][idx]
+        cx=[311,309,313,311,312,313,313][idx]
     def pt(u,v,z=0):return Vector(((u-cx)*scale,-z*scale,(foot-v)*scale))
     def obj(name,parent,pos,me=None):
         o=bpy.data.objects.new('C%02d_'%idx+name,me)
@@ -101,10 +116,34 @@ def model(idx):
                         sv=135+(10 if abs(x-cx)<182 else 6)*a
                     elif profile=='face':
                         su=cx+.83*(su-cx)
+                if poker:
+                    if profile=='face':
+                        # Keep the back of each head within hair / skin.
+                        su=px+.92*pw*a
+                        sv=py+ph*(.04+.91*(v-top)/(hv-top+3))
+                        if b<0:
+                            sv=py+ph*(.067+.047*(j/len(rings))+.015*sin(3*a))
+                            su=px+pw*a*.53
+                    elif side:
+                        w=abs(x-cx)
+                        su=cx+side*min(292,w)
+                        sv=shoulder+a*(10 if w<202 else 6 if w<245 else 3)
+                    elif profile=='shirt':
+                        su=cx+(x-cx)*(.62 if y<shoulder else .79)
+                        if b<0 and y>neck:
+                            sv=shoulder+33+.39*(v-shoulder)
+                            su=cx+(x-cx)*.47
+                    elif name.startswith(('thigh','shin','shoe')):
+                        t=max(0,min(1,(y-crotch)/(foot-crotch-40)))
+                        spread=[71,81,70,70,74,85,73][idx]
+                        su=cx+sign*(hip*.51+t*(spread-hip*.51))+(x-u)*.48
+                        if female and y<330:sv=min(323,y)
+                        if name.startswith('shoe'):sv=min(foot-11,v)
                 if profile!='face':
                     z+=.9*b*sin(2*j+.7*k)
                 verts.append(pt(x,y,z)-pivot)
-                tex.append(((col+(su-1.2*(su-cx)/max(abs(su-cx),1))/627)/2,1-(row+sv/627)/2))
+                if poker and profile=='face':tex.append((su/1024,1-sv/1536) if idx==6 else (su/1672,1-sv/941))
+                else:tex.append(((col+(su-1.2*(su-cx)/max(abs(su-cx),1))/627)/2,1-(row+sv/627)/2))
                 if j:
                     f=(j-1)*steps+k;g=(j-1)*steps+(k+1)%steps
                     polys.append((f,g,g+steps,f+steps))
@@ -122,7 +161,7 @@ def model(idx):
                         sample=tex[vertex+(1 if k<steps/2 else -1)]
                 uv.data[index].uv=sample
         for p in me.polygons:p.use_smooth=True
-        me.materials.append(materials[idx//4])
+        me.materials.append(materials[(3 if idx==6 else 2) if poker and profile=='face' else idx//4])
         import bmesh
         bm=bmesh.new();bm.from_mesh(me)
         bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
@@ -140,14 +179,15 @@ def model(idx):
       (cx,crotch+6,hip*.7,hip*.43,-1),(cx,crotch+8,2,1,0)],profile='shirt',steps=28)
     r=headw;v=top;w=hair
     hv=110 if heavy else 100
+    if poker:hv=[108,109,95,92,96,107,100][idx]
     face=tube('face',trunk,pt(cx,hv,0),[(cx,v+3,2,2,0),(cx,v+6,w*.51,w*.66,1),
       (cx,v+13,w*.78,w*.87,0),(cx,v+20,w*.92,w,0),(cx,57,r*.97,r*1.11,0),
       (cx,62,r,r*1.09,0),(cx,67,r,r*1.05,0),(cx,75,r*.95,r,2),
-      (cx,82,r*.9,r*.93,4),(cx,89,r*.8,r*.77,7),(cx,96,r*.61,r*.59,11),
+      (cx,82,r*.9,r*.93,4),(cx,89,r*.8,r*.77,7),(cx,min(96,hv-1),r*.61,r*.59,11),
       (cx,hv,r*.47,r*.39,13),(cx,hv+3,1,1,12)],profile='face',steps=30)
     if cap:
         tube('brim',face,pt(cx,54),[(cx,47,2,3,23),(cx,49,26,26,23),(cx,53,27,25,23),(cx,55,1,1,24)])
-    if female:
+    if female and not poker:
         tube('hair',face,pt(cx,55,-24),[(cx,36,3,3,-17),(cx,43,18,16,-22),(cx,68,17,19,-26),(cx,102,14,12,-32),(cx,146,4,4,-44)],profile='face')
     for sign,key in [(-1,'L'),(1,'R')]:
         def at(q):return cx+q*sign
@@ -177,7 +217,7 @@ def model(idx):
           leg(f,sy+33,19,44,17),leg(f,foot-2,19,44,17),leg(f,foot,2,4,14)])
     actor.location.x=2.19*(idx%4-1.5)
     actor.location.y=2.5*(idx//4)
-for i in range(20):model(i)
+for i in range(7 if poker else 20):model(i)
 bpy.context.view_layer.update()
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets'/'Kickoff-Cast.blend'),compress=True)
-bpy.ops.export_scene.gltf(filepath=str(root/'assets'/'party.glb'),export_format='GLB',export_materials='NONE',export_texcoords=True,export_animations=False,export_extras=False)
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'assets'/('Seven-of-Spades.blend' if poker else 'Kickoff-Cast.blend')),compress=True)
+bpy.ops.export_scene.gltf(filepath=str(root/'assets'/('seven.glb' if poker else 'party.glb')),export_format='GLB',export_materials='NONE',export_texcoords=True,export_animations=False,export_extras=False)

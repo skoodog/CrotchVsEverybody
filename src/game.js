@@ -12,10 +12,11 @@ import {showcase} from './showcase.js'
 import {actor} from './actors.js'
 import {swingAssist,takeHit} from './impacts.js'
 import {backRoom} from './backroom.js'
+import {loadSeats} from './shed.js'
 import {getaway} from './getaway.js'
 import {plaza} from './plaza.js'
 import {calls} from './growl.js'
-import {sfx,engine,crunch,crinkle,tune,quietBay,muteGrowl,growl} from './audio.js'
+import {sfx,engine,crunch,crinkle,tune,quietBay,quietParty,muteGrowl,growl} from './audio.js'
 import {voiceTrack} from './lines.js'
 import {searchMode} from './savvy.js'
 import {stock} from './stock.js'
@@ -44,6 +45,7 @@ export async function createGame(end){
  const render=cinema(renderer)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.041,151)
  const tex=await textures()
+ tex.seven=await loadSeats()
  const world=plaza(scene,tex),player=actor(scene,tex.jacket,false,tex.iron,tex),earl=actor(scene,tex.mechanic,true)
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
@@ -54,7 +56,11 @@ export async function createGame(end){
  const marks=scars(scene,world.surfaces)
  const pyro=ignition(scene,tankPoint),debrisFX=debris(scene,world.panes)
  const hitLight=lamp(scene,0,0,0,0xff9138,0,6),flare=halo(scene,0,0,0,0xff921d,1)
- const table=backRoom(world.door,renderer,tex)
+ const table=backRoom(world.door,renderer,tex,()=>{
+   clear();p.set(21.6,0,-12.97);s.yaw=-PI/2;s.pitch=.11;s.active=null
+   s.velocity.set(0,0,0);s.strideSpeed=0;s.aim=0;zoom=0;player.root.rotation.y=-s.yaw
+   camera(0);interfaceFrame();toast('Busted.  /  Turn around.',4.2)
+ })
  const ride=getaway(scene,tex,world,player,cam,trip=>{s.trip=trip;finish(true)})
  const nights=nightmare({scene,tex,player,earl,cam,route,canGo,hurt,toast,unobstructed,finish})
  const savvy=searchMode(scene,world,player,earl,cam,select,toast,clearSight)
@@ -109,6 +115,7 @@ export async function createGame(end){
    particles.length=0;effects.clear()
    nights.reset(s,nightMode);savvy.reset(s);claim.reset(s)
    if(shopStart&&!nightMode){p.set(26.8,0,2.52);s.yaw=0;s.pitch=.105;s.welcome=true;claim.locate(s)}
+   if(shopStart==='shed'&&!nightMode){p.set(21.95,0,-12.97);s.yaw=PI/2;s.pitch=.05}
    if(!nightMode)$('hints').insertAdjacentHTML('afterbegin','<span><kbd>TAB</kbd> SAVVY</span>')
    if(practice){p.set(2.77,0,17.49);s.yaw=-2.17}
    player.root.rotation.y=-s.yaw;earl.root.rotation.y=s.night?.drill?0:PI
@@ -120,7 +127,7 @@ export async function createGame(end){
  }
  function release(key){if(key==='KeyV')orbitEnd();keys.delete(key)}
  function clear(){
-   defeat.silence();muteGrowl();engine(null)
+   defeat.silence();muteGrowl();quietParty();engine(null)
    dialogue.stop();quietBay();world.tv.pause();orbitEnd();keys.clear();stick=[0,0];tracking=false
    if(s){s.shooting=false;s.aiming=false
      if(s.cover){s.cover.pending=false;s.cover.pop=0}

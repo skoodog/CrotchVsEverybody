@@ -67,9 +67,12 @@
   <div id="feedback"></div><div id="hints"></div>
   <div id="backHint" hidden>♠ &nbsp; Seven of spades</div>
   <section id="felt" aria-label="Texas Golden poker room" hidden>
+    <div id="shedFilm"><div><small id="shotLabel"></small><strong id="shotName"></strong><span id="shotLine"></span></div>
+      <button id="skipShed" data-table="KeyE"><kbd>E</kbd> Skip</button></div>
     <div id="tableTop"><strong>♠ &nbsp; Texas Golden</strong><span id="tableStatus"></span></div>
     <button data-table="KeyX" id="tableLeave"><kbd>X</kbd> Leave table</button>
     <div id="players"></div>
+    <div id="tableChat" hidden><b></b><span></span></div>
     <div id="pot"></div>
     <div id="boardCards" aria-label="Community cards"></div>
     <div id="playerCards"><b id="yourChips"></b><div id="pocket"></div><span id="rankName"></span></div>
@@ -77,6 +80,11 @@
       <strong id="betMessage" role="status"></strong>
       <div id="betNote"></div>
       <button id="tableDeal" data-table="KeyE"><kbd>E</kbd> <span>Deal me in</span></button>
+      <div id="sizing">
+        <button data-table="Digit1">½ pot</button><button data-table="Digit2">Pot</button>
+        <input aria-label="Raise to" id="raiseSize" type="range" step="1">
+        <button data-table="KeyA">All in</button>
+      </div>
       <div id="bets">
         <button id="foldBet" data-table="KeyF"><kbd>F</kbd> Fold</button>
         <button id="callBet" data-table="KeyC"><kbd>C</kbd> <span>Call</span></button>
