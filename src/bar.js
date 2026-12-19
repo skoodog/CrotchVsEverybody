@@ -4,6 +4,8 @@ import {stock,carried,stockModel} from './stock.js'
 import {groceryBag} from './bag.js'
 import {initializeController,drive} from './controller.js'
 import {cinema} from './film.js'
+import {encore} from './encore.js'
+import {firePit,patioAccident} from './patio.js'
 import {taproom,zone} from './taproom.js'
 import {party} from './party.js'
 import {stage} from './band.js'
@@ -45,7 +47,8 @@ export async function createBar(end){
  const renderer=new T.WebGLRenderer({canvas:$('world'),powerPreference:'high-performance',antialias:false})
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
  const render=cinema(renderer),scene=new T.Scene(),cam=new T.PerspectiveCamera(61,1,.035,75)
- const tex=await textures(),world=taproom(scene,tex),plan=floorPlan(world.boxes)
+ const tex=await textures(),world=taproom(scene,tex)
+ const flames=firePit(scene,world.boxes),plan=floorPlan(world.boxes)
  const player=actor(scene,tex.jacket,false,tex.iron,tex),p=player.root.position
  player.root.traverse(o=>{if(o.isMesh&&!o.material.transparent)o.castShadow=true})
  const hold=carried(player),plastic=groceryBag(scene)
@@ -58,7 +61,10 @@ export async function createBar(end){
    if(id==='bat')obj.rotation.z=-1.03
    return {id,label:names[id],obj,pos:obj.position,glow:halo(scene,x,y+.12,z,0xffde75,1.01,.68)}
  })
- const band=stage(scene,people.splice(16)),rounds=lastCall(scene,player,people,plan,cam,say,toast)
+ const members=people.splice(16),band=stage(scene,members)
+ const duet=encore(scene,player,members[3],cam,say)
+ const rounds=lastCall(scene,player,people,plan,cam,say,toast)
+ const accident=patioAccident(scene,player,people,cam,say,finish)
  const scan=scanParty(scene,people,world,plan)
  const display=barDisplay(world,people,items,door,ice),keys=new Set()
  const fire=lamp(scene,0,0,0,0xff8323,0,4)
@@ -100,7 +106,9 @@ export async function createBar(end){
        aim:false,call:false,fear:false,speaking:false,moving:false,flash:0,repath:0,draw:0,fire:1.27+(a.i%5)*.314})
    }
    for(const item of items)item.obj.visible=true
-   rounds.reset(s);display.reset();plastic.reset();sfx('door')
+   rounds.reset(s);display.reset();plastic.reset();accident.reset();duet.reset();sfx('door')
+   if(concert==='banjo'){p.set(-9.55,0,6.55);s.yaw=PI;duet.start(s);return}
+   if(concert==='patio'){accident.begin(s,true);return}
    if(concert){
      p.set(-8.72,0,6.96);s.yaw=-2.1;s.concert=true
      return
@@ -171,7 +179,7 @@ export async function createBar(end){
    if(!s.running)return
    s.running=false
    const clean=s.alarm===null
-   end({bar:true,win,clean,count:s.tally,hidden:s.hidden,score:s.score+s.hidden*300+(clean?2500:0),time:Math.floor(s.time),combo:[...new Set(s.combo)]})
+   end({bar:true,accident:s.accident,win,clean,count:s.tally,hidden:s.hidden,score:s.score+s.hidden*300+(clean?2500:0),time:Math.floor(s.time),combo:[...new Set(s.combo)]})
  }
  function equip(id){
    if(!s.inventory.includes(id)||s.carrying)return
@@ -197,6 +205,9 @@ export async function createBar(end){
    if(option&&option.kind!=='talk')return option
    const targets=fans.filter(a=>!a.dead&&close(a)).sort((a,b)=>distance(p,a.pos)-distance(p,b.pos))
    const take=targets[0]
+   if(!take&&p.z>6.02&&p.x< -7.39&&s.alarm===null&&Math.cos(s.yaw)<-.48){
+     return s.cheered?{kind:'show',label:'Watch the Palace Players'}:{kind:'duet',label:'Catch the banjo player’s eye'}
+   }
    const item=items.find(a=>a.obj.visible&&close(a,1.76))
    if(item&&(!take||distance(p,item.pos)<distance(p,take.pos)))return {kind:'item',item,label:'Take '+item.label}
    if(option&&(!take||p.z< -2.28&&Math.cos(s.yaw)>.5))return option
@@ -228,6 +239,7 @@ export async function createBar(end){
    const act=action()
    if(!act){toast(distance(p,door)<1.83?'Five Iowa fans. Then the door.':'Scan the room with Savvy Mode');return}
    switch(act.kind){
+     case 'duet':duet.start(s);break
      case 'show':concertView();break
      case 'talk':case 'beer':case 'party':rounds.choose(s,act.kind);break
      case 'item':
@@ -273,7 +285,7 @@ export async function createBar(end){
    return closest
  }
  function attack(){
-   if(s.delay>0||s.carrying||s.concert||s.scene||!s.running)return
+   if(s.encore||s.accident||s.delay>0||s.carrying||s.concert||s.scene||!s.running)return
    const gun=s.held==='gun',a=acquire(gun)
    if(gun){
      if(s.ammo<=0){toast('Empty   /   Switch gear');return}
@@ -292,6 +304,9 @@ export async function createBar(end){
  }
  function press(key){
    if(!s.running)return
+   if(s.encore){if(key==='Space')duet.stop(s);return}
+   if(s.concert&&key==='KeyQ'){duet.start(s);return}
+   if(s.accident){if(key==='Space')finish(false);return}
    if(s.scene){if(key==='Space')rounds.complete(s);return}
    if(s.concert||key==='KeyV'){
      if(['KeyV','KeyE','Space','KeyW','KeyA','KeyS','KeyD'].includes(key))concertView()
@@ -314,7 +329,7 @@ export async function createBar(end){
    }
  }
  const look=(x,y)=>{
-   if(s.scene||s.concert)return
+   if(s.encore||s.accident||s.scene||s.concert)return
    const v=s.aiming?.00161:.00335
    s.yaw+=x*v;s.pitch=clamp(s.pitch+y*v,-.74,.97)
  }
@@ -340,6 +355,8 @@ export async function createBar(end){
  function frame(dt,elapsed=dt){
    s.air+=elapsed
    s.motion=(s.motion||0)+dt*(s.slow?.32:1)
+   if(s.encore){duet.tick(s,dt);return}
+   if(s.accident){accident.tick(s,dt);return}
    rounds.frame(s,dt)
    if(s.scene){s.subtitle=Math.max(0,s.subtitle-dt);programming(s,people,p);return}
    s.time+=dt
@@ -366,6 +383,8 @@ export async function createBar(end){
    const fwd=held('KeyW')-held('KeyS')-stick[1],lateral=held('KeyD')-held('KeyA')+stick[0]
    const sprint=!s.carrying&&(keys.has('ShiftLeft')||keys.has('ShiftRight'))
    drive(s,p,dt,fwd*(1-.2*s.dizzy),lateral+(s.concert?0:s.dizzy)*(.22*sin(s.air*2.51)+.09*sin(s.air)),sprint,(x,z)=>move(x*(s.carrying?.74:1),z*(s.carrying?.74:1)))
+   accident.approach(s,sprint||matchMedia('(pointer:coarse)').matches&&Math.hypot(...stick)>.94)
+   if(s.accident)return
    if(s.strideSpeed>.28&&!s.foot){sfx('foot');s.foot=sprint?.27:.39}
    for(const a of people){
      if(!a.active||a.dead)continue
@@ -393,13 +412,14 @@ export async function createBar(end){
      if(hand[id].visible)player.guns[1].visible=false
    }
    if(s.scene)rounds.cinematic(s,dt)
-   s.track=band(s.air,dt,s.concert?cam:null)
+   s.track=band(s.air,dt,s.concert?cam:null,s.encore)
    if(s.concert)player.root.visible=false
    for(const a of people){
+     if(s.accident&&(a.i===8||a.i===9))continue
      a.pose(s.motion||0,dt,s.cheer,p,s.yaw)
-     if(s.concert&&a.pos.z<7.5&&a.pos.x< -6.4)a.root.visible=a.shadow.visible=false
+     if((s.concert||s.encore)&&a.pos.z<7.5&&a.pos.x< -6.4)a.root.visible=a.shadow.visible=false
    }
-   if(s.scene||s.concert)plastic.reset()
+   if(s.scene||s.concert||s.accident||s.encore)plastic.reset()
    else if(s.wrap&&s.time-s.wrap.deadAt<1.04){
      const elapsed=s.time-s.wrap.deadAt
      plastic.update({...s,bagging:{motion:elapsed,wrap:clamp(elapsed/.26,0,1)}},player,{head:s.wrap.root.getObjectByName('C0'+s.wrap.i+'_face')})
@@ -421,6 +441,10 @@ export async function createBar(end){
    scan(s)
    display.update(s,p,cam,names[s.held])
    rounds.ui(s)
+   flames(s.air,s.accident?Math.max(0,1-Math.abs(s.accident.t-1.67)*3):0,s.accident?.t>=1.94)
+   if(s.accident)accident.pose(s,dt)
+   if(s.encore)duet.pose(s,dt)
+   $('encoreBand').hidden=!!s.cheered
    $('hud').classList.toggle('concert',!!s.concert)
    $('listenBand').hidden=!s.concert
    if(s.concert)$('listenBand').querySelector('small').textContent=s.track.active?'LIVE AT THE CORN PALACE    /    FEATURED SONG':'LIVE AT THE CORN PALACE    /    INSTRUMENTAL'
@@ -440,5 +464,5 @@ export async function createBar(end){
    total+=dt
  }
  return {reset,step,press,renderMode,clear,look,release:k=>keys.delete(k),stick:(x,y)=>stick=[x,y],
-   pointer:(which,on)=>{if(which===0&&on)attack();if(which===2)s.aiming=on&&!s.carrying&&!s.scene&&!s.concert}}
+   pointer:(which,on)=>{if(which===0&&on)attack();if(which===2)s.aiming=on&&!s.carrying&&!s.scene&&!s.concert&&!s.accident&&!s.encore}}
 }

@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),esbuild=require('esbuild')
 const src=fs.readFileSync('src/shed.js','utf8')
 const main=src+`
-globalThis.ASSETS={seven:require('fs').readFileSync('assets/seven.glb').toString('base64')}
+globalThis.ASSETS={seven:require('../tools/pack-mesh.cjs')(require('fs').readFileSync('assets/seven.glb'))}
 ;(async()=>{
  const tex={seven:await loadSeats(),table:new T.Texture(),sugarbear:new T.Texture(),pokerA:new T.Texture(),pokerB:new T.Texture()}
  let worst=0

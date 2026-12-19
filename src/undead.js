@@ -3,7 +3,11 @@ export const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
 // Earl keeps one animated skeleton. Front and back charts on the infected
 // skin share the old suit's UVs, down to the name tape and fingers.
 export function infectedSkin(earl,tex){
- const phase={value:0},seen=new Set()
+ const face=earl.head.getObjectByName('Face'),infection=face.morphTargetDictionary.Infection
+ const phase={
+   get value(){return face.morphTargetInfluences[infection]},
+   set value(t){face.morphTargetInfluences[infection]=t}
+ },seen=new Set()
  earl.root.traverse(obj=>{
    const m=obj.material
    if(!m||m.map!==tex.mechanic||seen.has(m))return

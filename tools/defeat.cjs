@@ -10,6 +10,9 @@ module.exports=async function defeat(page,snap){
    const shots=g.s.shots
    key('Digit4');key('KeyT');g.pointer(2,true)
    tick(52)
+   const face=g.earl.head.getObjectByName('Face')
+   const weight=k=>face.morphTargetInfluences[face.morphTargetDictionary[k]]
+   if(weight('Infection')!==0||!(weight('Sneer')>.3)||!Number.isFinite(weight('Jaw')))throw Error('Missing living Earl expression')
    const eye=g.earl.head.localToWorld(g.p.clone().set(0,.112,-.107))
    const alignment=g.earl.head.getWorldDirection(g.p.clone()).dot(eye.clone().sub(g.cam.position).normalize())
    const projected=eye.project(g.cam)

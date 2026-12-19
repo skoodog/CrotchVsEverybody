@@ -9,10 +9,7 @@ import {eyeMotion} from './gaze.js'
 // reloading, camera focus, wrench contacts and window traversal.
 const smooth=(a,b,v)=>{const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
 const bell=(x,w)=>Math.exp(-((x/w)**2))
-function geometry(encoded){
- const input=atob(encoded)
- const bytes=new Uint8Array(input.length)
- for(let i=0;i<input.length;i++)bytes[i]=input.charCodeAt(i)
+function geometry(bytes){
  const view=new DataView(bytes.buffer)
  if(view.getUint32(0,false)!==0x43434731)throw Error('Invalid Crotchcrickets model')
  const count=view.getUint32(4,true),indices=view.getUint32(8,true)
@@ -123,7 +120,7 @@ export function fittedHero(scene,root,body,upper,texture,maps){
  const gaze=eyeMotion(false)
  const expression=new T.Vector4()
  const fabric=surface(maps,gaze,expression)
- const fine=geometry(ASSETS.model),garment=new T.SkinnedMesh(fine,fabric)
+ const fine=geometry(maps.model),garment=new T.SkinnedMesh(fine,fabric)
  let light=null
  garment.name='Crotchcrickets • T_Pose'
  garment.boundingSphere=new T.Sphere(V(0,.94,0),1.71)
@@ -134,7 +131,7 @@ export function fittedHero(scene,root,body,upper,texture,maps){
  delete fine.userData.value
  garment.userData.detail=lean=>{
    if(lean&&!light){
-     light=geometry(ASSETS.lightModel)
+     light=geometry(maps.lightModel)
      delete light.userData.value
    }
    garment.geometry=lean?light:fine

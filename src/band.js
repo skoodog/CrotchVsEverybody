@@ -108,7 +108,7 @@ export function stage(scene,members){
  const mouth=singer.face.geometry.attributes.position,neutral=mouth.array.slice()
  mouth.setUsage(T.DynamicDrawUsage)
  let voice=0
- return (time,dt,cam)=>{
+ return (time,dt,cam,encore)=>{
    const track=bandClock(time),beat=track.beat*2*PI,pulse=sin(beat)
    voice+=(track.voice-voice)*(1-Math.exp(-31*dt))
    for(const [j,a] of members.entries()){
@@ -134,7 +134,16 @@ export function stage(scene,members){
    mouth.needsUpdate=true
    banjo.rotation.z=-.313+.047*cos(beat*.5)
    play(picker,0,V(-.316-.067*sin(beat*.45),1.204,.365))
-   play(picker,1,V(.143+.021*pulse,1.052+.069*sin(beat*2),.381))
+   const right=V(.143+.021*pulse,1.052+.069*sin(beat*2),.381)
+   if(encore){
+     const ease=(a,b)=>T.MathUtils.smoothstep(encore.t,a,b)
+     const wave=ease(.48,.88)-ease(1.52,1.86),offer=ease(2.58,3.3)-ease(3.55,4.26)
+     const salute=ease(6.98,7.38)-ease(8.73,9.39)
+     right.lerp(V(.27+.069*sin(11*encore.t),1.52,.303),wave)
+     right.lerp(V(.213,1.33,.558),offer)
+     right.lerp(V(.382,1.952,.21),salute)
+   }
+   play(picker,1,right)
    if(cam){
      cam.fov=cam.aspect<1?70:48
      const distance=clamp(5.76/cam.aspect,3.69,7.88)

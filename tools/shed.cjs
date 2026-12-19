@@ -11,6 +11,14 @@ const url=process.argv[2]||pathToFileURL(path.resolve('Play.html')).href
    page.on('console',e=>{if(e.type()==='error')console.log(e.text().slice(0,300))})
    await page.addInitScript(()=>{
      const frames=[];let time=0
+     const start=AudioBufferSourceNode.prototype.start
+     window.speech=[]
+     AudioBufferSourceNode.prototype.start=function(...args){
+       const quote=document.getElementById('doorQuote')
+       if(quote&&!quote.hidden&&this.buffer?.duration>1)
+         speech.push([quote.querySelector('span').textContent,this.playbackRate.value,this.buffer.duration])
+       return start.apply(this,args)
+     }
      localStorage.setItem('cc-render','Performance')
      window.requestAnimationFrame=f=>frames.push(f)
      window.tick=n=>{while(n-->0){time=(time||performance.now())+90;frames.splice(0).forEach(f=>f(time))}}
@@ -26,6 +34,17 @@ const url=process.argv[2]||pathToFileURL(path.resolve('Play.html')).href
    const box=await page.locator('#primary .selected').boundingBox({timeout:9000})
    await page.mouse.click(box.x+15,box.y+14)
    await page.waitForSelector('#hud:not([hidden])',{timeout:28000})
+   const decoded=await page.evaluate(async()=>{
+     const ctx=new OfflineAudioContext(1,32000,32000)
+     return Promise.all(Object.entries(ASSETS.crowd).map(async([k,src])=>{
+       const v=await ctx.decodeAudioData(await (await fetch(src)).arrayBuffer())
+       const energy=v.getChannelData(0).reduce((e,x)=>e+x*x,0)/v.length
+       if(energy<.0001||v.duration<.5)throw Error('Bad cue '+k)
+       return k
+     }))
+   })
+   const cues=require('../src/tableTalk.json').flatMap((q,i)=>q.map(([,t],j)=>t?'felt'+i+'_'+j:null).filter(Boolean))
+   assert.deepEqual(decoded.sort(),[...cues,...Array.from({length:8},(_,i)=>'seat'+i)].sort())
    await tick(4);await shot('street')
    assert.match(await page.innerText('#interact'),/knock/i)
    await key('e');await tick(17)
@@ -40,7 +59,12 @@ const url=process.argv[2]||pathToFileURL(path.resolve('Play.html')).href
      }
      await tick(25);await shot('chair');await tick(10);await shot('sat')
      await tick(14);await shot('crane');await tick(17)
-   }else{await key('e');await tick(3)}
+     const voices=await page.evaluate(()=>speech)
+     assert.deepEqual(voices.map(([q])=>q),require('../src/doorLines.json').map(([,q])=>'“'+q+'”'))
+     assert(voices.every(([,rate,duration])=>rate===1&&duration<3.12))
+     console.log('Verified 42 audio files and 8 pan cues with natural pitch')
+   }else{await tick(28);await key('e');await tick(3)}
+   assert(await page.isHidden('#doorQuote'))
    await shot('deal')
    assert(await page.isVisible('#tableDeal'))
    await page.evaluate(seed=>{window.oldRandom=Math.random;let r=seed;Math.random=()=>((r=(Math.imul(r,1664525)+1013904223)>>>0)/4294967296)},sweep?7:27)

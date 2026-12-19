@@ -1,3 +1,4 @@
+import {unpackMesh} from './modelData.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {T,PI,V,mat,group,box,cyl,shade,clamp,halo} from './graphics.js'
 import {firearm} from './armory.js'
@@ -6,7 +7,7 @@ const {sin,cos}=Math
 const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)}
 const labels=['Red','Bo','Chip','Trey','Dutch','Duke','Junior','Wade','Kat','June','Maggie','West','Reed','Pike','Lake','Marsh','Upright','Sound','Vocals','Banjo']
 export async function party(scene,tex){
- const data=Uint8Array.from(atob(ASSETS.party),c=>c.charCodeAt(0))
+ const data=await unpackMesh(ASSETS.party)
  const file=await new GLTFLoader().parseAsync(data.buffer,'')
  const people=[]
  for(let i=0;i<labels.length;i++){

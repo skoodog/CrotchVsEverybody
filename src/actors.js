@@ -1,81 +1,31 @@
 import {viralMotion} from './undead.js'
 import {fittedHero} from './hero.js'
 import {discharge} from './smoke.js'
-import {T,V,mesh,group,mat,batch,lit,box,cyl,oval,shade,halo,clamp,PI} from './graphics.js'
+import {T,V,group,mat,box,cyl,shade,halo,clamp,PI} from './graphics.js'
 
 import {firearm,magazine} from './armory.js'
 import {gazeSurface} from './gaze.js'
 import {handRig} from './hands.js'
-import {expression,croppedHair,pinnae} from './performance.js'
-import {drape,fitJacket,resample} from './fabric.js'
+import {fitJacket} from './fabric.js'
 import {pipeWrench} from './wrench.js'
 import {stance,handleWeapon,vaultPose,bracePose,performanceHands,tauntHand} from './motion.js'
 import {bindCloth,raincoat,eyelids} from './tailoring.js'
 import {bindZones} from './impacts.js'
 
-// Cross-sections sweep around the vertical axis. Each half samples its own
-// orthographic photograph so the front and the back meet at the side seams.
-function form(parent,surface,rings,front=935,back=310,detail=16){
- const pts=[],uv=[],ids=[]
- const sleeve=detail===22&&surface.userData.wetness
- const coat=detail===30&&surface.userData.wetness
- const skull=detail===32
- if(skull){
-   rings=resample(rings.map(([y,w,d,t,r,z=0,x=0,front=t])=>[y,w,d,t,r,z,x,front]),230)
-   detail=56
- }
- if(coat||sleeve){rings=resample(rings,112);detail=coat?54:34}
- for(let side of [1,-1]){
-  const start=pts.length/3
-  for(let j=0;j<rings.length;j++){
-   const [y,w,d,ty,span,shift=0,offset=0,variant=ty]=rings[j]
-   for(let i=0;i<=detail;i++){
-    const a=PI*(i/detail-.5),u=Math.sin(a)
-    const wave=Math.sin(7*a+j*3)*Math.sin(5*a+j)
-    const fold=sleeve||coat?(sleeve?.59:.4)*drape(y,u*side,Math.cos(a)*side,sleeve):0
-    const wrinkle=1+fold+Math.cos(a)*((skull||sleeve||coat?.002:.014)*wave)
-    let z=shift+side*d*Math.cos(a)*wrinkle
-    if(skull&&side===-1){
-      const bell=(cx,cy,wx,wy)=>Math.min(1,(1-Math.abs(u))*6)*Math.exp(-(((u-cx)/wx)**2+((y-cy)/wy)**2))
-      z-=.022*bell(0,.095,.162,.020)+.012*bell(0,.13,.11,.047)
-      z-=.006*bell(.5,.097,.26,.021)+.006*bell(-.5,.097,.26,.021)
-      z-=.007*bell(0,.031,.39,.029)
-      z+=.009*bell(.389,.136,.281,.017)+.009*bell(-.389,.136,.281,.017)
-      z+=.004*bell(0,.08,.214,.007)+.0028*bell(0,.046,.3,.005)
-      z-=.003*bell(0,.051,.25,.004)+.003*bell(0,.041,.22,.005)
-      z-=.002*bell(.36,.154,.3,.008)+.002*bell(-.36,.154,.3,.008)
-      z-=.006*bell(.16,.087,.085,.008)+.006*bell(-.16,.087,.085,.008)
-      z-=.005*bell(0,.061,.38,.014)+.003*bell(0,.164,.7,.018)
-    }
-    pts.push(w*u*side*wrinkle,y,z)
-    uv.push(((side>0?back:front)+offset+span*(sleeve?.25*u+1.5*a/PI:coat?.68*u+.64*a/PI:u)*(front===back?side:1))/1254,1-(side>0?ty:variant)/1254)
-    if(i<detail&&j<rings.length-1){
-     let p=start+j*(detail+1)+i,q=p+detail+1
-     ids.push(p,p+1,q,q,p+1,q+1)
-    }
-   }
-  }
- }
- const geo=new T.BufferGeometry()
- geo.setAttribute('position',new T.Float32BufferAttribute(pts,3))
- geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- geo.setIndex(ids);geo.computeVertexNormals()
- // Average normals along the atlas seam.
- const normals=geo.attributes.normal,N=rings.length*(detail+1)
- for(let j=0;j<rings.length;j++)for(let edge of [0,detail]){
-   const a=j*(detail+1)+edge,b=N+j*(detail+1)+detail-edge
-   const v=V().fromBufferAttribute(normals,a).add(V().fromBufferAttribute(normals,b)).normalize()
-   for(let k of [a,b])normals.setXYZ(k,...v.toArray())
- }
- const ob=mesh(geo,surface);parent.add(ob);return ob
+import {unpackMesh} from './modelData.js'
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
+
+export async function loadMechanic(){
+ const data=await unpackMesh(ASSETS.mechanicRig)
+ const file=await new GLTFLoader().parseAsync(data.buffer,'')
+ return file.scene.getObjectByName('Body')
 }
-const dark=mat(0x1b1b20)
 export function weapon(parent,id,wear){
  const g=group(parent)
  return id===1?pipeWrench(g,wear):firearm(g,id)
 }
-function handmade(scene,body,upper,texture,boss){
- const fabric=raincoat(texture,boss)
+function fitMechanic(scene,body,upper,texture){
+ const fabric=raincoat(texture,true)
  const headTex=new T.MeshPhongMaterial({color:0xfff5ec,map:texture,bumpMap:texture,bumpScale:.0016,specular:0x211e1c,shininess:28})
  headTex.onBeforeCompile=shader=>{
     shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -97,124 +47,47 @@ function handmade(scene,body,upper,texture,boss){
       #include <opaque_fragment>
     `)
  }
- const denim=new T.MeshPhongMaterial({color:0xb4b8be,map:texture,shininess:9,specular:0x12161c})
-
-
- const shadow=shade(scene,0,0,1.58,1.1,.95,.049)
- const size=boss?1.11:1.094
- const trunk=group(upper)
- trunk.scale.x=size
- const atlasY=y=>boss?Math.round(y*.88+13):y
- const garment=form(trunk,fabric,[
-   [-.003,.123,.082,1057,152],[.002,.184,.129,1053,172],[.052,.185,.132,1014,171],[.068,.199,.145,1000,170],
-   [.096,.206,.151,955,169],[.123,.202,.149,933,163],[.177,.198,.153,870,161],
-   [.221,.203,.152,822,161],[.26,.206,.157,779,159],[.312,.208,.16,714,154],
-   [.363,.218,.16,667,161],[.402,.228,.164,606,175],[.447,.242,.162,548,182],[.486,.25,.153,498,193],
-   [.515,.26,.139,460,205],[.553,.239,.121,413,190],[.574,.208,.103,386,155],
-   [.61,.144,.086,352,105],[.63,.087,.079,322,72],[.632,0,0,322,1]
- ].map(r=>[...r.slice(0,3),atlasY(r[3]),r[4]*(boss?1:.92)]),935,310,30)
- const settle=fitJacket(garment)
- form(upper,headTex,[[.56,.073,.056,248,52,-.015,0,boss?228:351],[.595,.078,.074,243,57,-.023,0,boss?231:348],[.665,.077,.071,237,64,-.022,0,boss?230:318],[.734,.072,.069,217,61,-.014,0,boss?214:286]],boss?948:934,boss?322:309,22)
- // The collar stands up at the nape and folds open over the front zipper.
- const lined=fabric.clone()
- lined.side=T.DoubleSide;lined.onBeforeCompile=fabric.onBeforeCompile
- const collar=form(upper,lined,[[.547,.127,.121,381,86],[.603,.123,.119,337,89],[.653,.12,.108,320,88],[.69,.12,.108,277,86],[.696,.104,.089,276,79],[.67,.073,.068,306,64]].map(r=>[...r.slice(0,3),atlasY(r[3]),r[4]]),310,310,24)
- const cp=collar.geometry.attributes.position
- for(let i=0;i<cp.count;i++){
-   const front=Math.max(0,-cp.getZ(i)*9)
-   const y=cp.getY(i),a=Math.atan2(cp.getX(i),cp.getZ(i))
-   cp.setY(i,y-Math.pow(front,2)*.113+clamp((y-.6)*10,0,1)*(.005*Math.sin(a*3)+.003*Math.cos(a*6)+.006*Math.cos(a)))
-   cp.setX(i,cp.getX(i)*(1+.029*Math.cos(5*a+y*21)))
-   cp.setZ(i,cp.getZ(i)*(1+.039*Math.cos(5*a+y*27))-front*.021)
+ const part=name=>body.getObjectByName(name)
+ const head=part('Head'),face=part('Face'),garment=part('Coat')
+ const hide=new T.MeshPhongMaterial({map:texture,color:0xfff7ef,shininess:16,side:T.DoubleSide})
+ const denim=new T.MeshPhongMaterial({map:texture,color:0xe3dcd1,shininess:10})
+ const lapel=denim.clone();lapel.side=T.DoubleSide
+ const leather=mat(0x42291e,{shininess:23}),sole=mat(0x171312)
+ body.traverse(o=>{
+   if(!o.isMesh)return
+   const name=o.name
+   // The game loads the original upright photographs for both phases.
+   const uv=o.geometry.attributes.uv
+   for(let i=0;i<uv.count;i++)uv.setY(i,1-uv.getY(i))
+   o.material=o===face?headTex:/^Boot/.test(name)?leather:/^Sole/.test(name)?sole:
+     /^(Hair|Ear|Neck)/.test(name)?hide:/^Lapel/.test(name)?lapel:/^(Coat|Sleeve)/.test(name)?fabric:denim
+ })
+ const shadow=shade(scene,0,0,1.58,1.1,.95,.049),settle=fitJacket(garment)
+ const gaze=gazeSurface(headTex,true),lids=eyelids(head,face,hide.clone(),true)
+ const targets=face.morphTargetInfluences,keys=face.morphTargetDictionary
+ const blink=amount=>lids(amount*(1-targets[keys.Infection]))
+ const emote=(squint,breath,flinch,grin)=>{
+   const decay=targets[keys.Infection]
+   targets[keys.Jaw]=clamp(breath*.152+.16*flinch+decay*(.15+breath*.065),0,1)
+   targets[keys.Sneer]=clamp(.24*squint+grin*.82+.16*flinch+.2*decay,0,1)
  }
- const index=collar.geometry.index.array,kept=[]
- for(let i=0;i<index.length;i+=3){
-  const j=index[i],angle=j%25
-  if(j<150||angle<6||angle>=18)kept.push(j,index[i+1],index[i+2])
- }
- collar.geometry.setIndex(kept)
- collar.geometry.computeVertexNormals()
- const head=group(upper,0,.624,-.042)
- const face=boss?947:934
- const skull=form(head,headTex,[
-  [-.007,.012,.028,244,34,-.057,0,303],[.003,.036,.05,243,45,-.046,0,294],[.018,.061,.074,232,55,-.033,0,279],
-  [.033,.077,.081,223,65,-.024,0,261],[.053,.081,.091,218,68,-.014,0,241],
-  [.066,.083,.096,208,73,-.009,0,224],[.08,.085,.101,199,75,-.005,0,207],[.096,.089,.106,190,79,-.003,0,192],
-  [.113,.091,.107,177,84,-.002,0,178],[.129,.093,.108,159,87,0,0,159],[.136,.093,.108,151,88,0,0,151],[.143,.094,.109,142,88,0,0,142],[.154,.094,.11,131,88,0,0,131],[.178,.094,.109,108,87,0,0,107],
-  [.21,.091,.102,76,84,.004],[.237,.078,.09,47,72,.008],[.256,.06,.065,26,55,.01],
-  [.268,.032,.038,16,29,.009],[.272,.001,.001,13,0,.01]
- ].map(r=>boss?[...r.slice(0,7),Math.round((r[7]||r[3])*.78)]:r),face,boss?321:309,32)
- pinnae(head,boss)
- if(boss){
-   // The mechanic's cap reuses the embroidered shop patch on his jacket.
-   const cap=group(head,0,.011,.005)
-   cap.rotation.x=.041
-   form(cap,fabric,[
-     [.166,.094,.112,608,137,0,0,519],[.172,.102,.126,602,140,0,0,513],
-     [.194,.104,.128,636,142,0,0,476],[.223,.104,.12,665,142,0,0,425],
-     [.251,.098,.11,686,135,.002,0,375],[.265,.082,.09,703,115,.004,0,351],
-     [.28,.05,.055,727,75,.004,0,333],[.286,.001,.001,742,1,.004,0,321]
-   ],322,319,24)
-   const thread=mat(0x664234,{shininess:9}),bill=mat(0x602621,{shininess:15})
-   oval(cap,bill,0,.286,.005,.012,.006,.012)
-   oval(cap,thread,0,.163,-.132,.106,.006,.093).rotation.x=-.102
-   oval(cap,bill,0,.166,-.133,.107,.006,.093).rotation.x=-.102
- }
- const blink=eyelids(head,skull,headTex.clone(),boss)
- const emote=expression(skull)
- const gaze=gazeSurface(headTex,boss)
- if(!boss)croppedHair(head,skull)
- head.scale.set(1.035,.962,1.028)
- form(body,denim,[[.787,.041,.068,1223,39],[.836,.164,.091,1166,148],[.89,.186,.122,1086,159],[.948,.168,.101,1073,155]])
  const limbs=[],bend=[]
- for(let s of [-1,1]){
-   const shoulder=group(upper,s*.206*size,.499,-.002)
-   const forearm=group(shoulder,0,-.299,0)
-   const sleeve=form(shoulder,fabric,[
-     [-.603,.045,1052,558,30],[-.569,.051,1019,557,32],[-.563,.054,1009,557,32],
-     [-.553,.073,998,557,42],[-.541,.076,976,557,45],[-.524,.078,961,560,42],
-     [-.493,.081,939,561,46],[-.468,.084,914,561,45],[-.412,.084,832,557,49],
-     [-.38,.087,793,553,46],[-.349,.091,764,553,49],[-.321,.086,744,553,48],
-     [-.295,.087,706,552,48],[-.27,.09,672,550,44],[-.246,.091,640,551,43],
-     [-.218,.094,621,550,42],[-.194,.096,590,549,42],[-.151,.098,555,546,38],
-     [-.11,.099,513,536,32],[-.074,.102,488,528,28],[-.041,.102,465,516,31],
-     [.008,.099,437,502,34],[.046,.083,414,480,32],[.067,.063,393,463,29],
-     [.084,.035,377,441,24],[.09,.001,372,438,0]
-    ].map(([y,w,t,mid,r])=>[y,w,w*1.035,atlasY(t),r*(t>810?.8:.88),0,mid-556]),556,556,22)
-   bend.push(bindCloth(sleeve,forearm,.125))
-   const hand=group(forearm,0,-.33,0)
-   const fingers=handRig(hand,texture,boss,s)
-   const thigh=group(body,s*.098,.902,0),calf=group(thigh,0,-.435,0)
-   const pants=form(thigh,denim,[
-     [-.393,.074,1231],[-.38,.079,1239],[-.371,.082,1221],[-.349,.079,1213],
-     [-.33,.084,1202],[-.314,.075,1210],[-.271,.076,1232],[-.212,.077,1231],
-     [-.167,.081,1204],[-.105,.082,1189],[-.074,.079,1209],[-.042,.082,1221],
-     [-.017,.083,1231],[.012,.086,1234],[.04,.085,1222],[.076,.089,1214],
-     [.108,.093,1210],[.145,.093,1213],[.235,.105,1199],[.324,.108,1163],
-     [.375,.108,1115],[.44,.113,1081],[.491,.087,1072]
-   ].map(([y,w,ty])=>[y-.435,w,w*1.14,boss?ty-82:ty,64]),boss?1023:1035,401,18)
-   bend.push(bindCloth(pants,calf,.15))
-   const foot=group(calf,0,-.384,0)
-   const leather=mat(0x3e291d,{shininess:28,specular:0x34312a})
-   const welt=mat(0x72482f)
-   form(foot,leather,[
-     [-.047,.078,.154,1,1,-.05],[-.012,.079,.154,1,1,-.051],[.014,.074,.145,1,1,-.049],
-     [.034,.071,.121,1,1,-.031],[.058,.066,.094,1,1,-.01],[.082,.057,.066,1,1,-.008],[.101,.05,.057,1,1,-.014],[.112,0,0,1,1,-.014]
-   ],1,1,22)
-   form(foot,dark,[[-.088,0,0,1,1,-.054],[-.081,.073,.146,1,1,-.054],
-     [-.071,.081,.157,1,1,-.053],[-.046,.082,.16,1,1,-.052],[-.04,.076,.153,1,1,-.051]],1,1,22)
-   form(foot,welt,[[-.042,.08,.158,1,1,-.052],[-.036,.081,.155,1,1,-.051]],1,1,22)
-   for(let i=0;i<5;i++)box(foot,0x957255,0,.083-i*.009,-.087-.012*i,.08,.006,.008).rotation.y=(i%2?.17:-.17)
-   for(let i=0;i<8;i++)box(foot,0x1e1712,0,-.085,.064-.032*i,.102,.01,.017).rotation.y=(i%2?.11:-.11)
-   batch(foot)
-   limbs.push({s,shoulder,forearm,hand,thigh,calf,foot,fingers})
+ for(const s of [-1,1]){
+   const get=k=>part(k+(s<0?'L':'R'))
+   const shoulder=get('Shoulder'),forearm=get('Forearm'),hand=get('Wrist')
+   const thigh=get('Hip'),calf=get('Knee'),foot=get('Ankle')
+   bend.push(bindCloth(get('Sleeve'),forearm,.12),bindCloth(get('Pants'),calf,.15))
+   for(let i=0;i<5;i++)box(foot,0x957255,0,.077-i*.009,-.096-.012*i,.08,.006,.008).rotation.y=(i%2?.17:-.17)
+   limbs.push({s,shoulder,forearm,hand,thigh,calf,foot,fingers:handRig(hand,texture,true,s)})
  }
- return {fabric,shadow,size,trunk,garment,settle,head,blink,emote,gaze,limbs,bend}
+ return {fabric,shadow,size:1.11,trunk:garment,garment,settle,head,blink,emote,gaze,limbs,bend}
 }
+
 export function actor(scene,texture,boss=false,wear=null,model=null){
- const root=group(scene),body=group(root),upper=group(body,0,.91,0)
+ const root=group(scene),body=boss?model:group(root),upper=boss?body.getObjectByName('Spine'):group(body,0,.91,0)
+ if(boss)root.add(body)
  const {fabric,shadow,size,trunk,garment,settle,head,blink,emote,gaze,limbs,bend}=
-   model?fittedHero(scene,root,body,upper,texture,model):handmade(scene,body,upper,texture,boss)
+   boss?fitMechanic(scene,body,upper,texture):fittedHero(scene,root,body,upper,texture,model)
  let raise=0,turn=0,lastYaw=null
  const grip=group(limbs[1].hand)
  const guns=(boss?[0]:[0,1,2]).map(i=>weapon(grip,i,wear))
@@ -347,7 +220,8 @@ export function actor(scene,texture,boss=false,wear=null,model=null){
      head.rotation.z-=loom*gloat.glance
      if(gloat.feedingNow){
        head.rotation.y-=.62*gloat.inspect
-       head.rotation.x-=.37*Math.abs(gloat.inspect)-.56*gloat.bite
+       head.rotation.x-=.16*Math.abs(gloat.inspect)-.44*gloat.bite
+       head.rotation.x+=.08*loom+.029*Math.sin(time*14)
        head.rotation.z+=.13*loom*Math.sin(time*3.24)+.19*gloat.bite*gloat.angle
      }
    }

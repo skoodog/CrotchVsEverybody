@@ -1,5 +1,6 @@
 // Build a self-contained file that can run from file:// or an ordinary web server.
 const fs = require('node:fs'), path = require('node:path')
+const packMesh=require('./pack-mesh.cjs')
 const root=path.resolve(__dirname,'..')
 const base=process.env.GAME_TOOLS||root
 const dep=path.resolve(base,'node_modules')
@@ -36,10 +37,10 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
      for(const [i,k] of (id==='materials'?['road','brick','stone','iron']:['bulletin','cabinets','stained','desk']).entries()){
        assets[k]=uri('image/webp',await source.clone().extract({left:3+627*(i%2),top:i>1?631:3,width:619,height:619}).webp({quality:92}).toBuffer())
      }
-   }else assets[id]=uri('image/webp',await source.webp({quality:id==='logo'?92:90}).toBuffer())
+   }else assets[id]=uri('image/webp',await source.webp({quality:['mechanic','undead'].includes(id)?98:id==='logo'?92:90}).toBuffer())
  }
- assets.lightModel=fs.readFileSync(path.join(root,'src','hero-light.bin')).toString('base64')
- assets.model=fs.readFileSync(path.join(root,'src','hero.bin')).toString('base64')
+ assets.lightModel=packMesh(fs.readFileSync(path.join(root,'src','hero-light.bin')))
+ assets.model=packMesh(fs.readFileSync(path.join(root,'src','hero.bin')))
  for(const key of ['hero','hero-material'])assets[key]=uri('image/webp',fs.readFileSync(path.join(root,'src',key+'.webp')))
  let css=read('src/style.css')
  const licenses=[]
@@ -51,14 +52,15 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
  }
  licenses.push(fs.readFileSync(path.join(dep,'three','LICENSE'),'utf8'))
  const output=esbuild.buildSync({entryPoints:[path.join(root,'src/main.js')],nodePaths:[dep],bundle:true,write:false,minify:true,legalComments:'inline',target:'es2020'}).outputFiles[0].text
- assets.seven=fs.readFileSync(path.join(root,'assets','seven.glb')).toString('base64')
+ assets.mechanicRig=packMesh(fs.readFileSync(path.join(root,'assets','earl.glb')))
+ assets.seven=packMesh(fs.readFileSync(path.join(root,'assets','seven.glb')))
  for(const id of ['pokerA','pokerB','sugarbear'])assets[id]=uri('image/webp',await sharp(locate(id)).webp({quality:88}).toBuffer())
  assets.crowd={}
  for(const filename of fs.readdirSync(path.join(root,'assets','poker')).filter(k=>k.endsWith('.mp3'))){
    assets.crowd[filename.slice(0,-4)]=uri('audio/mpeg',fs.readFileSync(path.join(root,'assets','poker',filename)))
  }
  const html=read('src/index.html').replace('/*styles*/',()=>css).replace('/*assets*/',()=>JSON.stringify(assets)).replace('/*game*/',()=>output.replace(/<\/script/ig,'<\\/script')).replace('<!--credits-->',()=>'<!--\n'+licenses.join('\n')+'\n-->')
- fs.writeFileSync(path.join(root,'Play.html'),html)
+ fs.writeFileSync(path.join(root,'Play.html'),html.replace('</body>',()=>'<!--\n'+read('assets/poker/CREDITS.md').trimEnd()+'\n-->\n</body>'))
  // Split the chapters so the plaza never downloads the bar's model or voice library.
  const bar={bar:true,crowd:{}}
  for(const id of ['hero','hero-material','model','lightModel','smash','logo','jacket','iron','brick','stone','road'])bar[id]=assets[id]
@@ -66,7 +68,7 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
  for(const [i,k] of ['bottles','history','range','brickyard'].entries()){
    bar[k]=uri('image/webp',await sharp(locate('taproom')).extract({left:768*(i%2)+4,top:i<2?4:516,width:760,height:504}).webp({quality:93}).toBuffer())
  }
- bar.party=fs.readFileSync(path.join(root,'assets','party.glb')).toString('base64')
+ bar.party=packMesh(fs.readFileSync(path.join(root,'assets','party.glb')))
  for(const filename of fs.readdirSync(path.join(root,'assets','bar')).filter(k=>k.endsWith('.mp3'))){
    bar.crowd[filename.slice(0,-4)]=uri('audio/mpeg',fs.readFileSync(path.join(root,'assets','bar',filename)))
  }
@@ -103,8 +105,20 @@ const locate=name=>[root,base].map(p=>path.join(p,'assets',name+'.png')).find(f=
  gallery.change=gallery.neon
  gallery['old-change']=uri('image/jpeg',fs.readFileSync(path.join(root,'src','last-neon.jpg')))
  gallery['old-neon']=assets.cover
+ // Several comparisons share a frame. Embed each screenshot once, keeping the
+ // original pixel dimensions and the source JPEGs for the development archive.
+ const images=[],index={},frames=new Map()
+ for(const [key,src] of Object.entries(gallery)){
+   if(!frames.has(src)){
+     frames.set(src,images.length)
+     const photo=src.startsWith('data:image/jpeg;')
+     images.push(photo?uri('image/webp',await sharp(Buffer.from(src.split(',')[1],'base64')).webp({quality:86}).toBuffer()):src)
+   }
+   index[key]=frames.get(src)
+ }
+ const photos='((images,index)=>Object.fromEntries(Object.entries(index).map(([key,n])=>[key,images[n]])))('+JSON.stringify(images)+','+JSON.stringify(index)+')'
  const listen=esbuild.buildSync({entryPoints:[path.join(root,'src/listen.js')],bundle:true,write:false,minify:true}).outputFiles[0].text
- const plan=read('src/design.html').replace('__SOUND__',()=>JSON.stringify({earl:assets.earl,smash:assets.smash,crotch:assets.crotch,sob:assets.sob,gloat:assets.gloat,pant:assets.pant,moan:assets.moan,shriek:assets.shriek})).replace('/*audition*/',()=>listen).replace('__GALLERY__',()=>JSON.stringify(gallery)).replace('/*fonts*/',()=>css.slice(0,css.indexOf('*{box-sizing'))).replace('__COVER__',()=>assets.cover).replace('__LOGO__',()=>assets.logo).replace('<!--credits-->',()=>'<!--\n'+licenses.join('\n')+'\n-->')
+ const plan=read('src/design.html').replace('__SOUND__',()=>JSON.stringify({earl:assets.earl,smash:assets.smash,crotch:assets.crotch,sob:assets.sob,gloat:assets.gloat,pant:assets.pant,moan:assets.moan,shriek:assets.shriek})).replace('/*audition*/',()=>listen).replace('__GALLERY__',()=>photos).replace('/*fonts*/',()=>css.slice(0,css.indexOf('*{box-sizing'))).replace('__COVER__',()=>assets.cover).replace('__LOGO__',()=>assets.logo).replace('<!--credits-->',()=>'<!--\n'+licenses.join('\n')+'\n-->')
  fs.writeFileSync(path.join(root,'Design.html'),plan)
  console.log('Built Play.html',Math.round(html.length/1024)+' KiB')
 })().catch(err=>{console.error(err);process.exitCode=1})

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {unpackMesh} from './modelData.js'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {Reflector} from 'three/addons/objects/Reflector.js'
 export {T}
@@ -65,6 +66,7 @@ export function lamp(p,x,y,z,color,intensity,limit){const o=new T.PointLight(col
 export async function textures(){
  let loader=new T.TextureLoader()
  const images={}
+ const models=Promise.all([unpackMesh(ASSETS.model),unpackMesh(ASSETS.lightModel)])
  await Promise.all((ASSETS.bar?['iowa','rivals','hosts','patrol','band','commercial','bottles','history','range','brickyard','road','iron','brick','stone','jacket','hero','hero-material']:['drum','ochre','blue','tread','switchplate','table','eyes','sugarbear','pokerA','pokerB','honky','cinema','loading','tower','roadside','sedan','truck','bay','bulletin','cabinets','stained','desk','bench','shelf','drawers','poster','sky','road','iron','brick','stone','jacket','mechanic','undead','hero','hero-material','guitars','stereo','jewels','peg']).map(async id=>{
   const t=await loader.loadAsync(ASSETS[id])
   t.colorSpace=id==='hero-material'?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4
@@ -72,7 +74,8 @@ export async function textures(){
   if(!['jacket','mechanic','undead'].includes(id))t.wrapS=t.wrapT=T.RepeatWrapping
   images[id]=t
  }))
- return images
+ const [model,lightModel]=await models
+ return Object.assign(images,{model,lightModel})
 }
 export function environment(scene,tex){
  scene.background=new T.Color(0x152e3b)

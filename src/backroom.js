@@ -3,6 +3,7 @@ import {deal,autoPlay,act,options,streets,seats,suit,face,evaluate,hero,buyIn} f
 import {positions} from './shed.js'
 import {performance as tableScene} from './tableScene.js'
 import {sfx,quietParty,barVoice,tableSound} from './audio.js'
+import introductions from './doorLines.json'
 import quips from './tableTalk.json'
 
 const $=id=>document.getElementById(id)
@@ -112,11 +113,10 @@ function chatter(){
      if(scene===-1){wait=9;return}
    }
    const [seat,text,cue]=quips[scene][line]
-   span=cue==='siren'?2.05:barVoice('felt'+scene+'_'+line,positions[seat].x*.51,[.95,1.04,.91,1,.88,1.06,.96,.94][seat])+.33
+   span=cue==='siren'?2.05:barVoice('felt'+scene+'_'+line,positions[seat].x*.51)+.33
    if(cue==='siren')tableSound(cue)
-   if(cue==='snicker'&&quips[scene][line-1]?.[2]!=='snicker')tableSound(cue)
    wait=span;line++;beat={seat,cue,progress:0}
-   el.hidden=false;el.firstElementChild.textContent=seat===hero?'Crotch':seats[seat]
+   el.hidden=false;el.firstElementChild.textContent=(seat===hero?'Crotch':seats[seat])+(text?'  ·  Parody':'')
    el.lastElementChild.textContent=text||'♪  Ambulance siren  ♪'
    return beat
  }
@@ -170,8 +170,9 @@ export function backRoom(door,renderer,tex,eject){
    room.classList.toggle('cinema',kind!=='play')
    room.dataset.shot=kind
    room.style.setProperty('--black',0)
-   if(kind==='play'){seen=true;draw();return}
    talk.stop()
+   $('doorQuote').hidden=true
+   if(kind==='play'){seen=true;draw();return}
    const card=lineup[i]
    $('skipShed').hidden=kind==='exit'
    $('shotLabel').textContent=kind==='exit'?'No rebuys':kind==='out'?'Seat 0'+(i+1)+'  /  Busted':kind==='sit'?'Seat 08  /  $10,000 buy-in':card?'Seat 0'+(i+1)+'  /  A fictional roast':'Lucky 7  /  After hours'
@@ -327,6 +328,19 @@ export function backRoom(door,renderer,tex,eject){
    }else{
      if(mode==='open'&&old<.49&&time>=.49)sfx('door')
      if(mode==='sit'&&old<.87&&time>=.87)sfx('scrape')
+     const seat=mode==='sit'?hero:idx
+     const lead=mode==='sit'?.94:.215
+     if(seat>=0&&old<lead&&time>=lead){
+       const [source,quote]=introductions[seat],caption=$('doorQuote')
+       caption.firstElementChild.textContent=source?'Archive  /  '+source:'Runway performance'
+       caption.lastElementChild.textContent='“'+quote+'”'
+       caption.hidden=false
+       beat={seat,progress:0,duration:barVoice('seat'+seat,positions[seat].x*.32)}
+     }
+     if(beat){
+       beat.progress=Math.min(1,(time-lead)/beat.duration)
+       if(beat.progress>=1)beat=null
+     }
      if(time>=shots[shot][1]){
        shot++
        if(shot>=shots.length)film('play')

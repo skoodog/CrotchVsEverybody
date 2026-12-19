@@ -9,8 +9,14 @@ module.exports=async function nightmare(page,snap){
      while(g.s.night.stage!==name&&cap-->0)tick()
      if(cap<0)throw Error('Expected '+name+' found '+g.s.night.stage+' at '+g.e.toArray())
    }
-   goNight();tick(45)
-   return g.s.night.opening
+   goNight()
+   const face=g.earl.head.getObjectByName('Face')
+   const infection=()=>face.morphTargetInfluences[face.morphTargetDictionary.Infection]
+   if(infection()!==0)throw Error('Earl must start uninfected')
+   tick(25)
+   if(Math.abs(infection()-.5)>.05)throw Error('Missing halfway facial transformation')
+   tick(20)
+   return g.s.night.opening&&infection()>.95
  })
  assert(opening)
  await shot('face')
@@ -78,6 +84,8 @@ module.exports=async function nightmare(page,snap){
    while(!g.s.defeat&&i-->0)tick()
    if(!g.s.defeat?.infected)throw Error('Missed undead death')
    tick(47)
+   const face=g.earl.head.getObjectByName('Face')
+   if(face.morphTargetInfluences[face.morphTargetDictionary.Infection]!==1)throw Error('Wrong close-up rig')
    return {y:g.cam.position.y,cap:document.querySelector('#earlLine').hidden,hidden:!g.player.root.visible}
  })
  assert(fall.y>4.6&&fall.y<4.77&&fall.cap&&fall.hidden)
@@ -88,6 +96,10 @@ module.exports=async function nightmare(page,snap){
  await shot('rush')
  await page.evaluate(()=>tick(2))
  await shot('bite')
+ assert(await page.evaluate(()=>{
+   const face=g.earl.head.getObjectByName('Face')
+   return face.morphTargetInfluences[face.morphTargetDictionary.Jaw]>.6
+ }),'Bite did not open the jaw')
  const ending=await page.evaluate(()=>{
    const opacity=()=>+document.querySelector('#blackout').style.opacity
    const pre=opacity();tick()

@@ -422,6 +422,8 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #shotLabel{font:1.07em Mono;letter-spacing:.14em;color:var(--gold)}
 #shotName{font:3.19em/1.2 Display;letter-spacing:.02em;transform:skewX(-5deg)}
 #shotLine{font:1.55em/1.19 Body;text-transform:none;letter-spacing:.012em;color:white}
+#doorQuote{position:absolute;top:4%;left:6%;max-width:62%;padding:.45em .8em;background:rgba(8,5,3,.73);font:1.36em/1.25 Body;letter-spacing:.01em;text-transform:none;color:white}
+#doorQuote b{display:block;font:.72em/1.6 Mono;letter-spacing:.095em;text-transform:uppercase;color:var(--gold)}
 #skipShed{position:absolute;right:3%;top:4%}
 #felt[data-shot=exit] #shedFilm>div{opacity:calc(1 - var(--black))}
 @media(pointer:coarse){
@@ -510,6 +512,7 @@ small{display:block;color:#d4d0c4;margin:.4em 0;letter-spacing:.12em}
 #listenBand{bottom:6%;left:5%;padding:.64em 1.04em;border-left:4px solid #ff682e;background:linear-gradient(90deg,#0b0807de,transparent)}
 #listenBand strong{display:block;margin:.14em 0;font:1.85em Display;letter-spacing:.026em;text-transform:uppercase}
 #listenBand small{color:#ffb991;font-size:.68em}
+#encoreBand{pointer-events:auto;color:#201308;font:1em Strong;padding:.35em .92em;background:var(--gold);text-transform:uppercase;margin-right:.56em}
 #leaveBand{pointer-events:auto;color:#fff9ce;font:1em Strong;padding:.35em .92em;background:#231815ab;text-transform:uppercase}
 #leaveBand kbd{font-size:.7em;margin-right:.58em}
 @media (max-height:500px){#listenBand{font-size:11px;bottom:3%}#leaveBand{font-size:14px}}

@@ -1,4 +1,5 @@
 import {T,box,group,cyl,flat,mat,paint,lit,PI,halo,mesh,batch,clamp} from './graphics.js'
+import {unpackMesh} from './modelData.js'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
 import {actor} from './actors.js'
 import {hero} from './holdem.mjs'
@@ -176,7 +177,7 @@ export function shedScene(renderer,tex,screen,people){
 
 
 export async function loadSeats(){
- const bytes=Uint8Array.from(atob(ASSETS.seven),ch=>ch.charCodeAt(0))
+ const bytes=await unpackMesh(ASSETS.seven)
  return (await new GLTFLoader().parseAsync(bytes.buffer,'')).scene
 }
 function seatedGuest(chair,tex,i){

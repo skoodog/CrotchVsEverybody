@@ -9,7 +9,7 @@ import {debris} from './debris.js'
 import {ignition} from './pyro.js'
 import {cinema} from './film.js'
 import {showcase} from './showcase.js'
-import {actor} from './actors.js'
+import {actor,loadMechanic} from './actors.js'
 import {swingAssist,takeHit} from './impacts.js'
 import {backRoom} from './backroom.js'
 import {loadSeats} from './shed.js'
@@ -44,9 +44,9 @@ export async function createGame(end){
  const renderer=new T.WebGLRenderer({canvas:el,antialias:false,powerPreference:'high-performance',alpha:false})
  const render=cinema(renderer)
  const scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.041,151)
- const tex=await textures()
- tex.seven=await loadSeats()
- const world=plaza(scene,tex),player=actor(scene,tex.jacket,false,tex.iron,tex),earl=actor(scene,tex.mechanic,true)
+ const [tex,seats,mechanic]=await Promise.all([textures(),loadSeats(),loadMechanic()])
+ tex.seven=seats
+ const world=plaza(scene,tex),player=actor(scene,tex.jacket,false,tex.iron,tex),earl=actor(scene,tex.mechanic,true,null,mechanic)
  renderer.shadowMap.enabled=true
  renderer.shadowMap.type=T.PCFSoftShadowMap
  scene.traverse(o=>{if(o.isMesh&&o.material.isMeshPhongMaterial&&!o.material.transparent){o.castShadow=true;o.receiveShadow=true}})

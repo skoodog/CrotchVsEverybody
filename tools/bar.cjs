@@ -56,6 +56,49 @@ async function test(){
    await page.evaluate(()=>{window.rendering=true;g.draw(.05);window.rendering=false})
    await page.screenshot({path:path.resolve('temp','bar-'+id+'.jpg'),type:'jpeg',quality:96})
  }
+ await page.evaluate(()=>{here(-9.52,6.51,Math.PI);tap('KeyE')})
+ assert(await page.evaluate(()=>!!g.s.encore))
+ for(const [n,label] of [[19,'hello'],[25,'wave'],[29,'pick'],[32,'heart'],[23,'connection'],[25,'cheer'],[18,'shock'],[43,'sigh'],[33,'loss'],[42,'resolve']]){
+   await page.evaluate(n=>tick(n),n)
+   await snap(label)
+   if(label==='cheer')assert.match(await page.innerText('#earlLine'),/Go Hawkeyes!/)
+   if(label==='sigh')assert.match(await page.innerText('#earlLine'),/really liked/)
+ }
+ await page.evaluate(()=>tick(28))
+ assert(await page.evaluate(()=>g.s.cheered&&!g.s.encore&&g.action().kind==='show'))
+ await page.evaluate(()=>{tap('KeyE');tap('KeyQ')})
+ assert(await page.evaluate(()=>g.s.concert&&!g.s.encore))
+ await page.evaluate(()=>{init();tap('KeyV');tap('KeyQ');tick(23);tap('Space')})
+ assert(await page.evaluate(()=>g.s.concert&&!g.s.cheered&&!g.s.encore))
+ console.log('Stage encounter, one cheer, reaction, reset and skip passed')
+ if(process.env.DUET_ONLY){assert.deepEqual(errors,[]);return}
+ const patio=await page.evaluate(()=>{
+   const original=Math.random
+   const run=(sprint,roll)=>{
+     init();here(9.82,4.69,Math.PI/2)
+     if(sprint)g.press('ShiftLeft')
+     g.press('KeyW');Math.random=()=>roll
+     try{tick(15)}finally{Math.random=original}
+     return !!g.s.accident
+   }
+   return [g.plan.free(11.97,4.69),run(false,0),run(true,.99),run(true,0)]
+ })
+ assert.deepEqual(patio,[false,false,false,true])
+ await page.evaluate(()=>tick(12));await snap('bump')
+ await page.evaluate(()=>tick(10));await snap('fall')
+ await page.evaluate(()=>tick(42));await snap('sorry')
+ assert.match(await page.innerText('#earlLine'),/sorry/i)
+ await page.evaluate(()=>tick(29));await snap('flash')
+ await page.evaluate(()=>tick(16));await snap('reaction')
+ assert.match(await page.innerText('#earlLine'),/flash/i)
+ await page.evaluate(()=>tick(78))
+ const first=await page.evaluate(()=>result.accident.variant)
+ await page.evaluate(()=>{g.reset(false,'patio');tick(5);g.press('Space')})
+ assert.equal(await page.evaluate(()=>result.accident.variant),1-first)
+ await page.evaluate(()=>{init();window.log=[]})
+ assert(await page.evaluate(()=>!g.s.accident&&g.s.health===100&&g.p.y===0&&!document.querySelector('#hud').classList.contains('interlude')))
+ console.log('Patio collision, sprint lottery, two endings, skip and reset passed')
+ if(process.env.PATIO_ONLY){assert.deepEqual(errors,[]);return}
  await snap('start')
  console.log('Standing',await page.evaluate(()=>g.people.filter(a=>!g.plan.free(a.pos.x,a.pos.z)).map(a=>a.label)))
  await page.evaluate(()=>{here(1.17,2.43,-.24);tick(80)})

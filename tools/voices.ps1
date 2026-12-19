@@ -3,7 +3,7 @@ param([string]$Encoder='ffmpeg',[switch]$Poker)
 $ErrorActionPreference='Stop'
 $parts=Get-Content src/banter.json -Raw |ConvertFrom-Json
 $destination=Join-Path (Get-Location).Path 'assets\bar'
-if($Poker){$destination=Join-Path (Get-Location).Path 'assets\poker'}
+if($Poker){$destination=Join-Path (Get-Location).Path 'temp\voices\sapi'}
 [void][IO.Directory]::CreateDirectory($destination)
 function Write-CommentaryTake([string]$Name,[string]$Text,[string]$Who,[int]$Rate){
  $v=New-Object -ComObject SAPI.SpVoice

@@ -69,6 +69,17 @@ export function sfx(name){
   case 'cash':
     for(const [j,f] of [330,415,495,660].entries())note(f,.126,.53,'triangle',j*.096,f*1.002)
     break
+  case 'pick':
+    for(const [i,hz] of [392,494,587,784].entries()){
+      note(hz,.16,.48,'triangle',i*.113,hz*.998);note(2*hz,.058,.22,'sine',i*.113)
+    }
+    break
+  case 'shutter':
+    puff(6100,.42,.061);puff(3230,.31,.09,.091);note(1280,.096,.13,'sine',.11,710);break
+  case 'embers':
+    puff(223,.81,1.17);puff(810,.72,1.36);note(111,.47,.49,'sine',0,37)
+    for(let k=1;k<9;k++)puff(1700+283*k,.29,.052,.034*k*k)
+    break
   case 'scrape':puff(1650,.51,.54);puff(440,.89,.37);note(162,.32,.26,'triangle',0,43);break
   case 'scan':
     note(494,.15,.32,'sine',0,988);note(988,.08,.43,'sine',.058,1174)
@@ -375,27 +386,18 @@ export function lager(){
  puff(970,.46,.68)
 }
 
-// A phone-sized speaker. Both the siren and the chuckles share the table
-// voice bus so pausing or leaving also stops the sound of the prank.
-export function tableSound(cue){
+// The laugh is part of the cast performance. Only the phone siren is synthesized.
+export function tableSound(){
  if(!audio||!enabled)return
- const t=audio.currentTime,siren=cue==='siren'
+ const at=audio.currentTime,len=1.92
  const filter=audio.createBiquadFilter(),pan=audio.createStereoPanner()
- filter.type='bandpass';filter.frequency.value=siren?1230:730;filter.Q.value=1.06
+ filter.type='bandpass';filter.frequency.value=1230;filter.Q.value=1.06
  filter.connect(pan).connect(bus);pan.pan.value=-.48
- for(let i=0;i<(siren?1:6);i++){
-   const node=audio.createOscillator(),g=audio.createGain()
-   node.type=siren?'triangle':'sawtooth'
-   const at=t+(siren?0:i*.14+(i%2)*.06),len=siren?1.92:.21
-   if(siren){
-     for(let k=0;k<=80;k++)node.frequency.linearRampToValueAtTime(975-333*Math.cos(k*.31),at+len*k/80)
-   }else{
-     node.frequency.setValueAtTime(209+(i%2)*42,at)
-     node.frequency.exponentialRampToValueAtTime(113,at+len)
-   }
-   g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(siren?.24:.15,at+.04)
-   g.gain.exponentialRampToValueAtTime(.001,at+len)
-   node.connect(g).connect(filter);node.start(at);node.stop(at+len+.02)
-   activeParty.add(node);node.onended=()=>activeParty.delete(node)
- }
+ const node=audio.createOscillator(),g=audio.createGain()
+ node.type='triangle'
+ for(let k=0;k<=80;k++)node.frequency.linearRampToValueAtTime(975-333*Math.cos(k*.31),at+len*k/80)
+ g.gain.setValueAtTime(.001,at);g.gain.linearRampToValueAtTime(.24,at+.04)
+ g.gain.exponentialRampToValueAtTime(.001,at+len)
+ node.connect(g).connect(filter);node.start(at);node.stop(at+len+.02)
+ activeParty.add(node);node.onended=()=>activeParty.delete(node)
 }

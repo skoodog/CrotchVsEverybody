@@ -61,6 +61,8 @@ function choices(host,opts){
  })
  highlight(0,false)
 }
+const banjo=['Catch her eye','sound',()=>start(true,false,false,'banjo')]
+const patio=['Watch the smoke break','play',()=>start(true,false,false,'patio')]
 const concert=['Watch the band','sound',()=>start(true,false,false,true)]
 const kickoff=['Chapter 2 · Fourth & Wrong','play',()=>location.href='Kickoff.html']
 const plaza=['Chapter 1 · The $10,000 Fix','back',()=>location.href='Play.html']
@@ -87,7 +89,7 @@ function show(id,result){
  music(true)
  game?.clear()
  if(id==='home'){
-  choices($('primary'),bar?(location.hash==='#band'?[concert,play,brief,controls,plaza]:[play,brief,controls,concert,plaza]):location.hash==='#dodge'?[drill,night,play,controls]:location.hash==='#getaway'?[practice,play,night,controls]:location.hash==='#shed'?[shed,play,brief,controls]:location.hash==='#pawn'?[pawn,play,brief,controls]:location.hash==='#lastlaugh'?[watchLoss,play,controls]:location.hash==='#feeding'?[watchBite,night,play]:location.hash==='#nightmare'?[night,drill,watchBite,play,controls]:[play,brief,night,controls,kickoff])
+  choices($('primary'),bar?(location.hash==='#banjo'?[banjo,play,concert,controls,plaza]:location.hash==='#patio'?[patio,play,brief,controls,plaza]:location.hash==='#band'?[concert,play,brief,controls,plaza]:[play,brief,controls,concert,plaza]):location.hash==='#dodge'?[drill,night,play,controls]:location.hash==='#getaway'?[practice,play,night,controls]:location.hash==='#shed'?[shed,play,brief,controls]:location.hash==='#pawn'?[pawn,play,brief,controls]:location.hash==='#lastlaugh'?[watchLoss,play,controls]:location.hash==='#feeding'?[watchBite,night,play]:location.hash==='#nightmare'?[night,drill,watchBite,play,controls]:[play,brief,night,controls,kickoff])
   return
  }
  let html,opts
@@ -141,7 +143,13 @@ function show(id,result){
      const {win,score,count,hidden,clean,time,combo}=result
      if(win)sfx('win')
      html=label('target','Chapter 02 &nbsp; / &nbsp; '+(win?clean?'Perfect escape':'Escaped under heat':'Mission failed'))+'<h2>'+(win?clean?'Quiet on the set':'Flag on the play':'Busted')+'</h2><div class="grid"><span>Iowa</span><span>'+count+' / 5</span><span>Stashed</span><span>'+hidden+'</span><span>Time</span><span>'+Math.floor(time/60)+'m '+time%60+'s</span><span>Police</span><span>'+(clean?'Never called':'Alerted')+'</span><span>Score</span><span>'+score+'</span></div><p>'+(win?combo.join(' &nbsp; • &nbsp; '):'Time your moves with the chants and use the freezer. Watch for the exposed prompt.')+'</p>'
-     opts=[restart,home,plaza];break
+     if(result.accident){
+       html=label('target','Fourth & Wrong  /  Patio accident')+'<h2>Extra crispy</h2><p>'+
+         (result.accident.variant?'June was trying to find the flashlight.':'The only thing June saved was the photo.')+
+         ' Walk past the fire pit next time.</p>'
+       opts=result.accident.preview?[patio,play,home]:[restart,home,plaza]
+     }else opts=[restart,home,plaza]
+     break
    }
    if(result.night){
      if(result.drill){
@@ -280,6 +288,7 @@ async function start(fresh,watchLoss=false,nightMode=false,shopStart=false,drive
 }
 function pause(){if(mode==='game')show('pause')}
 $('pause').onclick=pause
+$('encoreBand').onclick=()=>game.press('KeyQ')
 $('leaveBand').onclick=()=>game.press('KeyE')
 $('skipScene').onclick=()=>game.press('Space')
 $('volume').onclick=()=>{const on=toggle();icon('volume',on?'sound':'mute');$('volume').title=on?'Mute':'Unmute';$('volume').setAttribute('aria-pressed',String(!on))}

@@ -10,17 +10,23 @@ Choose **Chapter 2** on the main menu or open **Kickoff.html** directly. At the 
 
 Talk to Maggie at the bar with E and buy a $6 Sunny Hound with another E. Five beers unlock an invitation from Kat and June. F or Focus toggles bullet time after the party. Space skips a cutscene. E returns from the concert view. The mobile buttons work in landscape.
 
-## Behind the seven of spades
+## One more song
 
-### Seven of Spades
+[Catch her eye](https://crotchvseverybody.vercel.app/Kickoff.html#banjo) and press **Enter**, or walk up to the banjo player and press **E** while the bar is quiet. During a concert, press **Q** or tap **Catch her eye**. Watch for the pick she tosses to Crotch. She’ll give away her team just once per run. If you skip before the cheer you can try again. The five mission targets stay the same.
 
-Find the shed behind Lucky 7 in Chapter 1 or [start in the alley](https://crotchvseverybody.vercel.app/Play.html#shed) and choose **Seven of Spades**. Press **E** or **USE** at the card on the door. Watch the introductions or press **E** to skip. The characters’ bios and dialogue are fictional satire. Their synthetic voices perform original table banter.
+## Patio accident
+
+[Watch the smoke break](https://crotchvseverybody.vercel.app/Kickoff.html#patio) and press **Enter**. Replay for the other collision and punchline. The scene also has a one-in-four chance when you sprint past the west side of the patio fire pit during a quiet watch party. On a phone, push the stick all the way. Walking avoids the accident. **Space** or **Skip** jumps to the result.
+
+## Seven of Spades
+
+Find the shed behind Lucky 7 in Chapter 1 or [start in the alley](https://crotchvseverybody.vercel.app/Play.html#shed) and choose **Seven of Spades**. Press **E** or **USE** at the card on the door. Watch the introductions or press **E** to skip. The bios and table banter are fictional satire. The first four entrances play [archival excerpts](assets/poker/CREDITS.md) from the supplied recordings. Tim, Mark, Sugarbear and Crotch have original Runway entrances. All 34 scripted jokes use original Runway performances. Captions distinguish the archive from the fictional dialogue.
 
 Press **E** to deal. Eight players get $10,000 each in play chips, with $10 and $20 blinds. **C** checks or calls, **F** folds and **R** bets or raises to the displayed amount. Adjust it with the slider, **1** for half pot or **2** for pot. **A** commits your stack when legal. Press **E** after folding or going all in to speed up play. The dealer rotates, all-ins can create side pots and tied pots split clockwise starting left of the button.
 
 **X** or **Escape** leaves the table, folding when possible. Your remaining stack stays at the table while the chapter resumes. No rebuys. Bust and the shed disappears for the rest of the run. Win all $80,000 and you can cash out. Chips have no real-world value.
 
-The seven guest models are in [Seven-of-Spades.blend](assets/Seven-of-Spades.blend). To regenerate the runtime meshes, run Blender in background mode with `--python tools/cast.py -- --poker`. Rebuild the voice clips with `tools/voices.ps1 -Poker -Encoder ffmpeg` on Windows. The two body sheets provide clothing and skin. The seated atlas and Sugarbear’s new portrait provide the facial textures. The guests in the pan and dialogue inserts use separate animated portrait meshes.
+The seven guest models are in [Seven-of-Spades.blend](assets/Seven-of-Spades.blend). To regenerate the runtime meshes, run Blender in background mode with `--python tools/cast.py -- --poker`. The final MP3 cuts ship in `assets/poker`. With FFmpeg on PATH, run `node tools/poker-voices.cjs` to assemble listening reels in `temp/Seven-of-Spades-Voices`. The optional `--cut` flag requires the original, local editing recordings. The old Windows SAPI command writes only to `temp/voices/sapi`. The two body sheets provide clothing and skin. The seated atlas and Sugarbear’s new portrait provide the facial textures. The guests in the pan and dialogue inserts use separate animated portrait meshes.
 
 ## Lucky 7 Pawn and ticket 07
 
@@ -158,6 +164,12 @@ Hold **V** and press **T** to see Crotchcrickets point, turn a palm up or raise 
 
 The two character voices and short impact recordings were generated for this project. The game embeds all five sound files along with the synthesized bass, layered snaps, metal ring, plastic rustle, rain and score. They work offline.
 
+## Earl’s Blender models
+
+[Open Earl.blend](assets/Earl.blend) in Blender 4.5. Both the original mechanic and undead textures are packed. The two characters share matching topology and joint positions. The **Face** mesh has **Infection**, **Jaw** and **Sneer** shape keys. Regenerate both the project and [runtime mesh](assets/earl.glb) with `blender --background --factory-startup --python-exit-code 1 --python tools/earl.py`, then rebuild the game.
+
+The browser uses one rig with the two textures and the infected shape. Gameplay, the [last laugh](https://crotchvseverybody.vercel.app/Play.html#lastlaugh) and the [feeding scene](https://crotchvseverybody.vercel.app/Play.html#feeding) all use that rig. The game drives the joint hierarchy, hands, expression, eyelids, and cloth at runtime.
+
 ## Earl’s last laugh
 
 When Crotchcrickets runs out of health, the view switches to his eyes. He hits the ground and blinks. Earl steps close, leans over him and delivers one of five original lines with references to *Deliverance*. The picture fades to black before the restart menu appears. Each line plays once per shuffled set and the last line of one set cannot start the next. Reloading the page starts a fresh set.
@@ -197,7 +209,7 @@ Three.js drives the moving camera, articulated models, vehicles, collision geome
 
 ## Web release
 
-**Play.html**, **Kickoff.html** and **Design.html** are self-contained. Keep them side by side so the guide links work. The web package includes an index entry and shortcut pages. Serve it as a static site with the original filename capitalization. The game needs WebGL 2, embedded media playback and inline scripts. No network account, server logic or secret is required. The source archive includes production assets and tests and is intended for development only.
+**Play.html**, **Kickoff.html** and **Design.html** are self-contained. Keep them side by side so the guide links work. The web package includes an index entry and shortcut pages. Serve it as a static site with the original filename capitalization. Embedded 3D models use lossless compression. The game needs WebGL 2, DecompressionStream, embedded media playback and inline scripts. No network account, server logic or secret is required. The source archive includes production assets and tests and is intended for development only.
 
 The GitHub repository includes the tested HTML pages. Vercel runs `node tools/stage.cjs` to copy 15 pages and the tab icon to `dist`. After changing source or assets, rebuild and test locally and commit the updated Play.html, Kickoff.html and Design.html together with the source. Keep the deployment ZIP, installed dependencies and test captures out of version control.
 
@@ -222,6 +234,6 @@ This version includes two playable chapters, a watch party with multiple targets
 
 ## Nightmare implementation
 
-`src/rooftop.js` builds the ramp and deck and separates movement above and below the roof. `src/nightmare.js` controls the timed stages and tests the full lunge path in short steps. `src/undead.js` blends Earl's textures and poses the existing skeleton. `src/growl.js` places the voice in stereo, changes its pitch and filters it through walls. `src/defeat.js` handles both first-person endings.
+`src/rooftop.js` builds the ramp and deck and separates movement above and below the roof. `src/nightmare.js` controls the timed stages and tests the full lunge path in short steps. `src/undead.js` drives Earl’s infection shape key and texture blend in sync, then poses the Blender rig. `src/growl.js` places the voice in stereo, changes its pitch and filters it through walls. `src/defeat.js` handles both first-person endings.
 
 `tools/nightmare.cjs` checks the resurrection, body hit, headshot, scent break, ground miss, rooftop victory, blackout and reset. `tools/nightStory.cjs` drives the standalone game with keyboard events and monitors the audio sources. Both run as part of `node tools/check.cjs`.
